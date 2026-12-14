@@ -53,7 +53,7 @@ describe('equipe.astro', () => {
     });
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 
-    expect(html).toContain('<title>The 2026 team · GENAI DAYS</title>');
+    expect(html).toContain('<title>The 2026 team · GenAI Days</title>');
     expect(main).toContain('are organizing the event on November 17, 2026.');
     expect(main).toContain('Have a question or want to get involved?');
     expect(main).toMatch(/<a href="\/en\/contact"[^>]*>Contact the team<\/a>/);

@@ -9,7 +9,7 @@ describe('press-kit.astro', () => {
     const html = await container.renderToString(PressKitPage);
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 
-    expect(html).toContain('<title>Espace presse 2026 · GENAI DAYS</title>');
+    expect(html).toContain('<title>Espace presse 2026 · GenAI Days</title>');
     expect(html).toContain('contentUrl":"https://example.com/images/cover_v2-optimized.webp"');
     expect(html).toContain('En bref.');
     expect(html).toContain('Trois angles pour raconter l’événement.');
@@ -93,7 +93,7 @@ describe('press-kit.astro', () => {
     });
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 
-    expect(html).toContain('<title>Press kit 2026 · GENAI DAYS</title>');
+    expect(html).toContain('<title>Press kit 2026 · GenAI Days</title>');
     expect(main).toContain('At a glance.');
     expect(main).toContain('a program delivered entirely in French.');
     expect(main).toContain('Language: All talks are delivered in French');

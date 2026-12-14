@@ -7,7 +7,7 @@ import ebGaramondLatinItalicUrl from '@fontsource-variable/eb-garamond/files/eb-
 import ContactModal from '../components/ContactModal.astro';
 import BackToTop from '../components/BackToTop.astro';
 import AgoraPopup from '../components/AgoraPopup.astro';
-import { EVENT, EVENT_YEAR, formatEventDateLabel } from '../lib/event';
+import { EVENT, EVENT_YEAR, SITE_NAME, formatEventDateLabel } from '../lib/event';
 import { POSTHOG_API_HOST, POSTHOG_UI_HOST } from '../lib/analytics';
 import { getSocialImageUrl } from '../lib/social-image';
 import { getAlternatePaths, getLocaleFromPath, LOCALES, OG_LOCALES } from '../lib/i18n';
@@ -199,7 +199,7 @@ const analyticsEnabled = import.meta.env.PROD && Boolean(posthogKey);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:site_name" content="GENAI DAYS" />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content={OG_LOCALES[locale]} />
     {alternatePaths && LOCALES.filter((alternateLocale) => alternateLocale !== locale).map((alternateLocale) => (
       <meta property="og:locale:alternate" content={OG_LOCALES[alternateLocale]} />

@@ -8,6 +8,11 @@ export const EVENT = eventData;
 export const EVENT_URL = eventData.url;
 export const EVENT_YEAR = eventData.year;
 
+// Name declared to search engines (og:site_name, WebSite JSON-LD). Mixed case and without the year,
+// so Google can match it to the domain and to how other sites write the event name.
+export const SITE_NAME = `${eventData.name} ${eventData.venue.city}`;
+export const SITE_ALTERNATE_NAME = `${SITE_NAME} ${eventData.year}`;
+
 export const SOCIAL_PROFILES = [
   { network: 'linkedin', label: 'LinkedIn', url: eventData.social.linkedin },
   { network: 'x', label: 'X', url: eventData.social.x },

@@ -7,7 +7,7 @@ import HeroAffiche from '../components/HeroAffiche.astro';
 import LandingStory from '../components/LandingStory.astro';
 import LabelArchive from '../components/LabelArchive.astro';
 import { CTA_LINKS } from '../lib/cta-links';
-import { buildEventJsonLd, EVENT } from '../lib/event';
+import { buildEventJsonLd, EVENT, SITE_ALTERNATE_NAME, SITE_NAME } from '../lib/event';
 import { getLocaleFromPath, localizePath } from '../lib/i18n';
 import { getListedSpeakers, sortSpeakersByProminence } from '../lib/speakers';
 
@@ -18,11 +18,11 @@ const featuredPartner = (await getCollection('partners')).find((partner) => part
 const featuredPartnerName = featuredPartner?.data.name;
 const copy = {
   fr: {
-    pageTitle: `GENAI DAYS ${EVENT.year} · Conférence IA générative à ${EVENT.venue.city}${featuredPartnerName ? ` avec le soutien de la ${featuredPartnerName}` : ''}`,
+    pageTitle: `GenAI Days ${EVENT.year} · Conférence IA générative à ${EVENT.venue.city}${featuredPartnerName ? ` avec le soutien de la ${featuredPartnerName}` : ''}`,
     pageDescription: `Une journée-conférence sur l’IA générative à ${EVENT.venue.city} pour décideurs et équipes techniques : retours terrain, deux parcours et Startup Contest.${featuredPartnerName ? ` Avec le soutien de la ${featuredPartnerName}, qui accueille la journée à l’${EVENT.venue.shortName}.` : ''}`,
   },
   en: {
-    pageTitle: `GENAI DAYS ${EVENT.year} · Generative AI conference in ${EVENT.venue.city}${featuredPartnerName ? ` with support from the ${featuredPartnerName}` : ''}`,
+    pageTitle: `GenAI Days ${EVENT.year} · Generative AI conference in ${EVENT.venue.city}${featuredPartnerName ? ` with support from the ${featuredPartnerName}` : ''}`,
     pageDescription: `A one-day generative AI conference in ${EVENT.venue.city} for decision-makers and tech teams: real-world case studies, two tracks and a Startup Contest.${featuredPartnerName ? ` With support from the ${featuredPartnerName}, which hosts the day at the ${EVENT.venue.shortName}.` : ''} Talks are delivered in French.`,
   },
 }[locale];
@@ -58,8 +58,8 @@ const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${siteUrl}#website`,
-  name: EVENT.name.toUpperCase(),
-  alternateName: 'GenAI Days Nantes',
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAME,
   url: pageUrl,
   inLanguage: locale,
   publisher: { '@id': `${siteUrl}#organizer` },

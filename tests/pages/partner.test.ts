@@ -38,7 +38,7 @@ describe('partner directory', () => {
     });
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 
-    expect(html).toContain('<title>Partners · GENAI DAYS · with support from the Région Pays de la Loire</title>');
+    expect(html).toContain('<title>Partners · GenAI Days · with support from the Région Pays de la Loire</title>');
     expect(main).toContain('at the Hôtel de Région, alongside committed companies and networks.');
     expect(main).toContain('aria-label="Visit the Clever Cloud website"');
     expect(main).toContain('Want your organization to take part in the day?');

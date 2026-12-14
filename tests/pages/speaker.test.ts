@@ -61,7 +61,7 @@ describe('speaker page', () => {
     });
 
     expect(html).toContain('<html lang="en"');
-    expect(html).toContain(`<title>Jean-Baptiste Kempf · Speaker · GENAI DAYS ${EVENT_YEAR}</title>`);
+    expect(html).toContain(`<title>Jean-Baptiste Kempf · Speaker · GenAI Days ${EVENT_YEAR}</title>`);
     expect(html).toContain('Digital and GenAI credentials');
     expect(html).toContain('Organizations along the way');
     expect(html).not.toContain('Son parcours');

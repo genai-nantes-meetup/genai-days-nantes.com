@@ -18,7 +18,7 @@ describe('index.astro', () => {
     const { html, event, website } = await renderHome('https://example.com/en');
 
     expect(html).toContain('<html lang="en"');
-    expect(html).toContain('<title>GENAI DAYS 2026 · Generative AI conference in Nantes');
+    expect(html).toContain('<title>GenAI Days 2026 · Generative AI conference in Nantes');
     expect(html).toMatch(/<meta name="description" content="A one-day generative AI conference[^"]*Talks are delivered in French\."/);
     expect(html).toContain('From theory to practice.');
     expect(html).toMatch(/href="\/en\/speakers\/[a-z-]+"/);

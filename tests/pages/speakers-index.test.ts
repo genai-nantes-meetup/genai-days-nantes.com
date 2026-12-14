@@ -92,7 +92,7 @@ describe('speakers index page', () => {
     });
 
     expect(html).toContain('<html lang="en"');
-    expect(html).toContain(`<title>Speakers ${EVENT_YEAR} · GENAI DAYS</title>`);
+    expect(html).toContain(`<title>Speakers ${EVENT_YEAR} · GenAI Days</title>`);
     expect(html).toContain('Voices chosen for their expertise.');
     expect(html.includes('Next speaker')).toBe(speakers.length < SPEAKER_TARGET);
     expect(html).not.toContain('Prochain intervenant');
