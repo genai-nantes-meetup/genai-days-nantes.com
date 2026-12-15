@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { formatEventDateLabel, PUBLISHED_SOCIAL_PROFILES } from '../lib/event';
+import { formatEventDateLabel, formatNextEditionDates, PUBLISHED_SOCIAL_PROFILES } from '../lib/event';
 import { formatPriceAmount, formatPriceTaxNote } from '../lib/pricing';
 import { CTA_LINKS } from '../lib/cta-links';
 import { SPEAKER_EVENT_ROLE_SHORT_LABELS } from '../lib/speakers';
@@ -124,7 +124,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 
 > ${EVENT.description}
 
-GENAI DAYS a lieu le ${formatEventDateLabel()} à ${EVENT.venue.name}, à ${EVENT.venue.city} (France). Organisée par l'association ${EVENT.organizer.name}.${supporterLine} Toutes les conférences sont présentées en français.
+GENAI DAYS a lieu le ${formatEventDateLabel()} à ${EVENT.venue.name}, à ${EVENT.venue.city} (France). Organisée par l'association ${EVENT.organizer.name}.${supporterLine} Toutes les conférences sont présentées en français. La prochaine édition aura lieu les ${formatNextEditionDates()} (lieu à annoncer).
 
 ## Informations pratiques
 

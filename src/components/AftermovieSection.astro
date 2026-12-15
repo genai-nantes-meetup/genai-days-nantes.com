@@ -1,0 +1,91 @@
+---
+/**
+ * Aftermovie de l'édition en cours, en bas de la page d'accueil, avec les
+ * dates de l'édition suivante. L'iframe vient de youtube-nocookie.com et se
+ * charge en différé (loading="lazy") : sous la ligne de flottaison, elle ne
+ * pèse ni sur le LCP ni sur le CLS (ratio réservé par aspect-ratio).
+ */
+import EventName from './EventName.astro';
+import { formatNextEditionDates, getAftermovieEmbedUrl } from '../lib/event';
+import { getLocaleFromPath } from '../lib/i18n';
+import EVENT from '../content/event.json';
+
+const locale = getLocaleFromPath(Astro.url.pathname);
+const embedUrl = getAftermovieEmbedUrl();
+const dates = formatNextEditionDates(locale);
+const copy = {
+  fr: {
+    title: `L’aftermovie ${EVENT.year}`,
+    lede: `Rendez-vous les ${dates} pour la prochaine édition.`,
+    iframeTitle: `Aftermovie GenAI Days ${EVENT.year}`,
+  },
+  en: {
+    title: `The ${EVENT.year} aftermovie`,
+    lede: `See you on ${dates} for the next edition.`,
+    iframeTitle: `GenAI Days ${EVENT.year} aftermovie`,
+  },
+}[locale];
+---
+
+{embedUrl && (
+  <section id="aftermovie" class="aftermovie-section" aria-labelledby="aftermovie-title">
+    <div class="aftermovie-section__inner">
+      <header class="aftermovie-section__heading">
+        <h2 id="aftermovie-title" class="type-section-title">
+          <EventName /> · {copy.title}
+        </h2>
+        <p>{copy.lede}</p>
+      </header>
+      <div class="aftermovie-section__player">
+        <iframe
+          src={embedUrl}
+          title={copy.iframeTitle}
+          width="1280"
+          height="720"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .aftermovie-section {
+    position: relative;
+    padding: var(--space-section-compact) var(--layout-gutter);
+    background: var(--color-brand-cream);
+    color: var(--color-brand-black);
+  }
+
+  .aftermovie-section__inner {
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--layout-editorial);
+    margin-inline: auto;
+  }
+
+  .aftermovie-section__heading h2 {
+    margin: 0;
+  }
+
+  .aftermovie-section__heading p {
+    margin: 0.5rem 0 0;
+    font-size: 1.125rem;
+  }
+
+  .aftermovie-section__player {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-brand-night);
+  }
+
+  .aftermovie-section__player iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

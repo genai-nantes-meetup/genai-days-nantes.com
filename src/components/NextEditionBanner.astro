@@ -1,0 +1,71 @@
+---
+/**
+ * Bandeau discret en tête de la page d'accueil : annonce les dates de
+ * l'édition suivante sans modifier la page de l'édition en cours. Texte
+ * simple (pas de titre) pour ne pas peser sur la hiérarchie SEO de la page.
+ */
+import EventName from './EventName.astro';
+import { formatNextEditionDates, getAftermovieEmbedUrl } from '../lib/event';
+import { getLocaleFromPath } from '../lib/i18n';
+import EVENT from '../content/event.json';
+
+const locale = getLocaleFromPath(Astro.url.pathname);
+const dates = formatNextEditionDates(locale);
+const hasAftermovie = getAftermovieEmbedUrl() !== null;
+const copy = {
+  fr: {
+    label: 'Prochaine édition',
+    backOn: `revient les ${dates}.`,
+    aftermovie: `Revoir l’aftermovie ${EVENT.year}`,
+  },
+  en: {
+    label: 'Next edition',
+    backOn: `is back on ${dates}.`,
+    aftermovie: `Watch the ${EVENT.year} aftermovie`,
+  },
+}[locale];
+---
+
+<aside class="next-edition-banner" aria-label={copy.label} data-next-edition-banner>
+  <p>
+    <EventName /> {copy.backOn}
+    {hasAftermovie && (
+      <a href="#aftermovie">{copy.aftermovie}</a>
+    )}
+  </p>
+</aside>
+
+<style>
+  .next-edition-banner {
+    padding: 0.55rem var(--layout-gutter);
+    background: var(--color-brand-night);
+    color: var(--color-brand-cream);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .next-edition-banner p {
+    margin: 0;
+  }
+
+  .next-edition-banner a {
+    margin-inline-start: 0.5rem;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .next-edition-banner a:hover {
+    color: var(--color-brand-orange);
+  }
+
+  .next-edition-banner a:focus-visible {
+    outline: 2px solid var(--color-brand-orange);
+    outline-offset: 2px;
+  }
+</style>
