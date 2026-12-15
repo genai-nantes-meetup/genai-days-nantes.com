@@ -38,7 +38,7 @@ describe('AftermovieSection.astro', () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NextEditionBanner);
 
-    expect(html).toMatch(new RegExp(`href="/#aftermovie"[^>]*>Revoir l’aftermovie ${EVENT.year}<`));
+    expect(html).toMatch(new RegExp(`href="/#aftermovie"[^>]*>Voir l’aftermovie ${EVENT.year}<`));
   });
 
   it.runIf(!embedUrl)('renders nothing and no banner link while the aftermovie URL is empty', async () => {
