@@ -1,7 +1,7 @@
 {
   "scripts/build-press-kit.py": "1ef929386c4a3e5f703569c7e85943b19498a19dff95e865e607f58cd2139a5e",
   "src/components/HeroAffiche.astro": "7e85afd787a31eccc37719876e24d378e2bf363f2d489dd6674e2c14fc6985b7",
-  "src/content/event.json": "f879b4b837fc622fc3498e601f14506fd7bd881709d7257c86f617dd4c93f121",
+  "src/content/event.json": "57c94c1b301a4e00326c3dc04597ceb2f936501c0dfb1a4b8d78c0103b8f022c",
   "src/content/partners/adn-ouest.md": "a6612c9e52e50c59bb8491640dc004827b2538200cfc887a29b85de883628e1f",
   "src/content/partners/alphaedge.md": "928a1b8ce8d34c10985f6f7963b3c7a88649697d14f222fb5bccd0ca9a205f30",
   "src/content/partners/brijyt.md": "edd8a50fb4a4c5ff3e1f3efb94197e12e9ad7a92f1631368660abc99628ecb72",

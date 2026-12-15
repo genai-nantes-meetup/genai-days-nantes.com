@@ -34,6 +34,19 @@ describe('AftermovieSection.astro', () => {
     expect(html).toContain(`Rendez-vous les ${formatNextEditionDates('fr')} pour la prochaine édition.`);
   });
 
+  it.runIf(embedUrl)('links every talk video listed in event.json, labelled by its session title', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(AftermovieSection);
+
+    expect(EVENT.aftermovie.talks.length).toBeGreaterThan(0);
+    for (const { url } of EVENT.aftermovie.talks) {
+      expect(html).toContain(`href="${url}"`);
+    }
+    expect(html).toContain('aria-label="Revoir des conférences"');
+    expect(html).toContain('vidéo YouTube, ouvre un nouvel onglet');
+    expect(html).toMatch(/target="_blank" rel="noopener"/);
+  });
+
   it.runIf(embedUrl)('links the banner to the aftermovie section', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NextEditionBanner);

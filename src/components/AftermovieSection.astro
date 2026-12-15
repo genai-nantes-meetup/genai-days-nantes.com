@@ -4,10 +4,16 @@
  * dates de l'édition suivante. L'iframe vient de youtube-nocookie.com et se
  * charge en différé (loading="lazy") : sous la ligne de flottaison, elle ne
  * pèse ni sur le LCP ni sur le CLS (ratio réservé par aspect-ratio).
+ *
+ * Below the player, links to talk recordings on YouTube, listed in
+ * event.json (aftermovie.talks). Each entry names a session slug, so the
+ * label comes from the programme in the page language. An unknown slug
+ * fails the build instead of rendering a dead link.
  */
 import EventName from './EventName.astro';
 import { formatNextEditionDates, getAftermovieEmbedUrl } from '../lib/event';
 import { getLocaleFromPath } from '../lib/i18n';
+import { getLocalizedCollection } from '../lib/localized-content';
 import EVENT from '../content/event.json';
 
 const locale = getLocaleFromPath(Astro.url.pathname);
@@ -18,13 +24,24 @@ const copy = {
     title: `L’aftermovie ${EVENT.year}`,
     lede: `Rendez-vous les ${dates} pour la prochaine édition.`,
     iframeTitle: `Aftermovie GenAI Days ${EVENT.year}`,
+    talksLabel: 'Revoir des conférences',
+    talkHint: ', vidéo YouTube, ouvre un nouvel onglet',
   },
   en: {
     title: `The ${EVENT.year} aftermovie`,
     lede: `See you on ${dates} for the next edition.`,
     iframeTitle: `GenAI Days ${EVENT.year} aftermovie`,
+    talksLabel: 'Watch talks (in French)',
+    talkHint: ', YouTube video, opens in a new tab',
   },
 }[locale];
+
+const sessions = await getLocalizedCollection('sessions', locale);
+const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
+  const entry = sessions.find((candidate) => candidate.id === session);
+  if (!entry) throw new Error(`event.json aftermovie.talks: unknown session "${session}"`);
+  return { title: entry.data.title, url };
+});
 ---
 
 {embedUrl && (
@@ -48,6 +65,24 @@ const copy = {
           allowfullscreen
         ></iframe>
       </div>
+      {talks.length > 0 && (
+        <nav class="aftermovie-section__talks" aria-label={copy.talksLabel}>
+          <p class="aftermovie-section__talks-label">{copy.talksLabel}</p>
+          <ul>
+            {talks.map((talk) => (
+              <li>
+                <a href={talk.url} target="_blank" rel="noopener" aria-label={`${talk.title}${copy.talkHint}`}>
+                  <svg class="aftermovie-section__talk-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <circle cx="12" cy="12" r="12" />
+                    <path d="M10 8l6 4-6 4z" />
+                  </svg>
+                  <span>{talk.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   </section>
 )}
@@ -87,5 +122,58 @@ const copy = {
     width: 100%;
     height: 100%;
     border: 0;
+  }
+
+  .aftermovie-section__talks-label {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .aftermovie-section__talks ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .aftermovie-section__talks a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.85rem 0.4rem 0.45rem;
+    border: 1px solid rgb(57 54 54 / 18%);
+    border-radius: 999px;
+    background: var(--color-brand-white);
+    color: var(--color-brand-black);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: border-color 160ms ease;
+  }
+
+  .aftermovie-section__talks a:hover {
+    border-color: var(--color-brand-orange);
+  }
+
+  .aftermovie-section__talks a:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+  }
+
+  .aftermovie-section__talk-icon {
+    flex: none;
+  }
+
+  .aftermovie-section__talk-icon circle {
+    fill: var(--color-brand-orange);
+  }
+
+  .aftermovie-section__talk-icon path {
+    fill: var(--color-brand-white);
   }
 </style>
