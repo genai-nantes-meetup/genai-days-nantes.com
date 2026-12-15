@@ -76,8 +76,10 @@ const websiteJsonLd = {
   <Header immersive />
   <main>
     <HeroAffiche />
-    <AftermovieSection />
-    <AdmissionTicketSection />
+    <div class="hero-follower">
+      <AftermovieSection />
+      <AdmissionTicketSection />
+    </div>
     <LandingStory />
   </main>
   <Footer grid />
@@ -90,3 +92,36 @@ const websiteJsonLd = {
     initPosterTrame();
   </script>
 </BaseLayout>
+
+<style>
+  /* The hero is 200svh tall with a sticky poster. Whatever follows it rises
+   * 82svh over its tail, and a cream gradient seam dissolves the poster into
+   * the page. Without this overlap, an empty poster band shows between the
+   * hero and the next section. */
+  .hero-follower {
+    --hero-follower-surface: var(--color-brand-cream);
+    --hero-follower-overlap: 82svh;
+    --hero-follower-seam: clamp(6rem, 14svh, 10rem);
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+    margin-top: calc(-1 * var(--hero-follower-overlap));
+    background: var(--hero-follower-surface);
+  }
+
+  .hero-follower::before {
+    position: absolute;
+    top: calc(-1 * var(--hero-follower-seam));
+    right: 0;
+    left: 0;
+    height: calc(var(--hero-follower-seam) + 2px);
+    background: linear-gradient(
+      to bottom,
+      rgb(from var(--hero-follower-surface) r g b / 0%) 0%,
+      rgb(from var(--hero-follower-surface) r g b / 72%) 68%,
+      var(--hero-follower-surface) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+</style>

@@ -507,29 +507,10 @@ const initialVisibleSlides = Math.min(5, speakerSlides.length);
 
   .manifesto-section {
     --manifesto-surface: var(--color-brand-cream);
-    --manifesto-overlap: 82svh;
-    --manifesto-seam: clamp(6rem, 14svh, 10rem);
     position: relative;
     z-index: 2;
     isolation: isolate;
-    margin-top: calc(-1 * var(--manifesto-overlap));
     background: var(--manifesto-surface);
-  }
-
-  .manifesto-section::before {
-    position: absolute;
-    top: calc(-1 * var(--manifesto-seam));
-    right: 0;
-    left: 0;
-    height: calc(var(--manifesto-seam) + 2px);
-    background: linear-gradient(
-      to bottom,
-      rgb(from var(--manifesto-surface) r g b / 0%) 0%,
-      rgb(from var(--manifesto-surface) r g b / 72%) 68%,
-      var(--manifesto-surface) 100%
-    );
-    content: "";
-    pointer-events: none;
   }
 
   .manifesto-section__inner {
