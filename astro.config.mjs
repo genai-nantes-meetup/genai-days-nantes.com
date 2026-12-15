@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { getAlternatePaths } from './src/lib/i18n.ts';
 import { getUnlistedSpeakerIds, isUnlistedSession } from './src/lib/listing.ts';
+import { getSlashlessRedirect } from './src/lib/trailing-slash.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const eventData = JSON.parse(readFileSync(join(__dirname, 'src/content/event.json'), 'utf8'));
@@ -75,6 +76,28 @@ export default defineConfig({
   ],
   adapter: vercel(),
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      /* En dev seulement : Vercel redirige déjà /fr/ vers /fr en production,
+       * le serveur de dev d'Astro répondait 404. */
+      {
+        name: 'dev-trailing-slash-redirect',
+        apply: 'serve',
+        configureServer(server) {
+          /* Le hook retourné s'exécute une fois tous les middlewares installés :
+           * on se place alors en tête de la pile connect, devant celui d'Astro
+           * qui répond 404 aux URL terminées par / sans passer la main. */
+          return () => server.middlewares.stack.unshift({ route: '', handle: (request, response, next) => {
+            if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+            const url = new URL(request.url ?? '/', 'http://localhost');
+            const target = getSlashlessRedirect(url.pathname, url.search);
+            if (!target) return next();
+            response.statusCode = 301;
+            response.setHeader('Location', target);
+            response.end();
+          } });
+        },
+      },
+    ],
   },
 });
