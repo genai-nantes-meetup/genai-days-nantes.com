@@ -28,17 +28,14 @@ describe('formatEventDateLabel', () => {
 });
 
 describe('buildEventJsonLd', () => {
-  it('produces a schema.org Event with correct dates, venue, and ticket offer', async () => {
+  it('produces a schema.org Event with correct dates, venue and no ticket offer', async () => {
     const jsonLd = (await buildEventJsonLd(SITE_URL + '/', 'https://billetterie.genaidays.fr/edition-2026')) as any;
     expect(jsonLd['@type']).toBe('Event');
     expect(jsonLd['@id']).toBe(SITE_URL + '/#event');
     expect(jsonLd.startDate).toBe('2026-11-17T08:30:00+01:00');
     expect(jsonLd.endDate).toBe('2026-11-17T22:00:00+01:00');
     expect(jsonLd.location.name).toBe('Hôtel de Région Pays de la Loire');
-    expect(jsonLd.offers.url).toBe('https://billetterie.genaidays.fr/edition-2026');
-    expect(jsonLd.offers.price).toBe(147);
-    expect(jsonLd.offers.priceCurrency).toBe('EUR');
-    expect(jsonLd.offers.priceSpecification.valueAddedTaxIncluded).toBe(false);
+    expect(jsonLd).not.toHaveProperty('offers');
     expect(jsonLd).not.toHaveProperty('aggregateRating');
   });
 

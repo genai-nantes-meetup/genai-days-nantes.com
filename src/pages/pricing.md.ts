@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { formatPriceAmount, formatPriceTaxNote, getPricingCopy, IS_WAITLIST_OPEN } from '../lib/pricing';
+import { formatPriceAmount, formatPriceTaxNote, getPricingCopy } from '../lib/pricing';
 import { CTA_LINKS } from '../lib/cta-links';
 import PRICING from '../content/pricing.json';
 
@@ -10,10 +10,9 @@ export const GET: APIRoute = async ({ site, url }) => {
 
 ## ${getPricingCopy('en').name}
 
-- Price: ${formatPriceAmount('en')} per person (${formatPriceTaxNote('en')})
-- Capacity: ${PRICING.capacity} seats
-- Availability: ${IS_WAITLIST_OPEN ? 'sold out, waitlist open' : 'on sale'}
-- Tickets${IS_WAITLIST_OPEN ? ' (waitlist)' : ''}: ${CTA_LINKS.tickets}
+- 2026 edition price: ${formatPriceAmount('en')} per person (${formatPriceTaxNote('en')}), ${PRICING.capacity} seats, sold out
+- 2027 edition: ticketing is not open yet, pricing to be announced
+- Pre-registration for the 2027 edition: ${CTA_LINKS.tickets}
 
 For partnership or group pricing, contact the team via ${siteUrl}contact.
 `;

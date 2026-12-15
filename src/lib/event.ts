@@ -1,7 +1,6 @@
 import { getCollection } from 'astro:content';
 import eventData from '../content/event.json';
 import PRICING from '../content/pricing.json';
-import { IS_WAITLIST_OPEN } from './pricing';
 import { INTL_LOCALES, type Locale } from './i18n';
 
 export const EVENT = eventData;
@@ -55,9 +54,7 @@ export function formatEventDateUppercase(locale: Locale = 'fr'): string {
   return formatEventDateLabel(locale).toLocaleUpperCase(INTL_LOCALES[locale]);
 }
 
-export async function buildEventJsonLd(siteUrl: string, ticketUrl: string, locale: Locale = 'fr') {
-  const ticketHostname = new URL(ticketUrl).hostname;
-  const hasPublicTicketUrl = ticketHostname !== 'example.com' && !ticketHostname.endsWith('.example.com');
+export async function buildEventJsonLd(siteUrl: string, _registrationUrl: string, locale: Locale = 'fr') {
   const supporter = (await getCollection('partners')).find((partner) => partner.data.featuredPartner);
   const organizer = { '@type': 'Organization', '@id': `${siteUrl}#organizer`, name: eventData.organizer.name, url: siteUrl };
 
@@ -96,22 +93,5 @@ export async function buildEventJsonLd(siteUrl: string, ticketUrl: string, local
     ...(supporter && {
       sponsor: { '@type': 'Organization', name: supporter.data.name, url: supporter.data.website },
     }),
-    ...(hasPublicTicketUrl
-      ? {
-          offers: {
-            '@type': 'Offer',
-            url: ticketUrl,
-            price: PRICING.amount,
-            priceCurrency: 'EUR',
-            priceSpecification: {
-              '@type': 'PriceSpecification',
-              price: PRICING.amount,
-              priceCurrency: 'EUR',
-              valueAddedTaxIncluded: false,
-            },
-            availability: IS_WAITLIST_OPEN ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-          },
-        }
-      : {}),
   };
 }

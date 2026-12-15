@@ -12,7 +12,7 @@ describe('Header.astro', () => {
     expect(html.match(/bg-\[var\(--color-action-ticket\)\]/g)).toHaveLength(2);
     expect(html).not.toContain('Devenir partenaire');
     expect(html).not.toContain('data-contact-topic="partner"');
-    expect(html).toContain('href="https://www.billetweb.fr/genai-days-nantes-2026"');
+    expect(html).toContain('href="https://tally.so/r/zEKaQM"');
     expect(html).toContain('mobile-ticket-cta');
   });
 

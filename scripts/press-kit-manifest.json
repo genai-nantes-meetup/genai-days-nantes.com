@@ -1,6 +1,6 @@
 {
   "scripts/build-press-kit.py": "1ef929386c4a3e5f703569c7e85943b19498a19dff95e865e607f58cd2139a5e",
-  "src/components/HeroAffiche.astro": "e0dc1800e43e16ad6226cefaf92581516d8c6792259d4f3be19e9105947f459f",
+  "src/components/HeroAffiche.astro": "7e85afd787a31eccc37719876e24d378e2bf363f2d489dd6674e2c14fc6985b7",
   "src/content/event.json": "e376eb672e9f9d1ccf380c2f8e3bb6ecdb0ecc8a45e44a196bfa20022ffcf91f",
   "src/content/partners/adn-ouest.md": "a6612c9e52e50c59bb8491640dc004827b2538200cfc887a29b85de883628e1f",
   "src/content/partners/alphaedge.md": "928a1b8ce8d34c10985f6f7963b3c7a88649697d14f222fb5bccd0ca9a205f30",
@@ -27,7 +27,7 @@
   "src/content/partners/werealproduction.md": "789b913d57b4f5bb577e612d1febdee29bce0044cead0e51dd161b122387373c",
   "src/content/partners/wescale.md": "8dfe1548cebb52b3e1a4a9f9e222cc2675a078bee26bde043d3da5443d8ff02e",
   "src/content/press.json": "98a346f0aa76675b1ac96fd4dd29f9d7cc40716a1d91d16b476b9ed48ee99dd3",
-  "src/content/pricing.json": "8d0877cf5e63f4716dc50fad5e63c02eb840781621b703f1dd7a1796d28d0d71",
+  "src/content/pricing.json": "1b8c991116ed117684306ae1085461fff5a595a4a41d9fcba9fb7e99b8bd4316",
   "src/content/sessions/agent-evaluation.md": "823ca7bfbdc785c123f2cadf8c73ab64aecbcb5fce1fde9254a684e21bb297fc",
   "src/content/sessions/agentic-coding.md": "ebb2aa46b0335645a51317c73d09a69c47d52f94a5fa690e3a6980812b70955c",
   "src/content/sessions/agents-entreprise-shadowai-knowledge.md": "acffc28779c73739d423f71836905c13e686bdf57ee21daadfafbd1c509d884e",
@@ -100,7 +100,7 @@
   "src/content/team/samuel-berthe.md": "e290b70921a2aec894eb786337035b94ea789085845cc3c8ff1ffef67d11b60d",
   "src/content/tracks/decideurs.md": "115b36b601ea2a7c25c384aa8821321150cc3fccdd94cbe119a102ee72757dd7",
   "src/content/tracks/tech.md": "854c08266114feb6f5bca56e3d30e8cbbec78b1290428f9fa1b1825fc7184b84",
-  "src/lib/cta-links.ts": "4b371bd87f8c8b53f45d2aad75dfef0d8b23ef2a729f1f88bad504d0c22479c9",
+  "src/lib/cta-links.ts": "9d56007059a31c2c78afc620789627896d4ac41d4694985777c1b6072f62481c",
   "src/lib/programme.ts": "5e0c04f2978c3aeac9e90328352edc31a50f8510561e5f2dc1b67649a799be50",
   "src/lib/speakers.ts": "325a7b4e17eda98d8e7f6108cb98c64430b946270fe72492a41a3ba4dbc1eff0",
   "src/styles/global.css": "35d9390f028fc0645bded079614c0c01eb77c353cc1588da505ba614dafe0726"

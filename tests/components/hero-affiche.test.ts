@@ -12,7 +12,7 @@ describe('HeroAffiche.astro', () => {
     expect(html).toContain('LA Conf Gen AI dédiée aux décideurs et leurs équipes techs');
     expect(html).toContain('2 tracks pour décider où investir et comprendre comment déployer');
     expect(html).not.toContain('placeholder-billetterie');
-    expect(html).toMatch(/hero-affiche__cta[\s\S]*href="https:\/\/www\.billetweb\.fr\/genai-days-nantes-2026"/);
+    expect(html).toMatch(/hero-affiche__cta[\s\S]*href="https:\/\/tally\.so\/r\/zEKaQM"/);
     expect(html.slice(html.lastIndexOf('hero-affiche__cta'), html.lastIndexOf('hero-affiche__sponsors'))).toContain(getTicketCtaCopy('fr').full);
     expect(html).not.toContain('Prendre mon ticket');
     expect(html).toContain('data-poster-trame');
