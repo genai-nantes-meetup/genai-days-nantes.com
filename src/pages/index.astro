@@ -6,7 +6,6 @@ import Footer from '../components/Footer.astro';
 import HeroAffiche from '../components/HeroAffiche.astro';
 import LandingStory from '../components/LandingStory.astro';
 import LabelArchive from '../components/LabelArchive.astro';
-import NextEditionBanner from '../components/NextEditionBanner.astro';
 import AftermovieSection from '../components/AftermovieSection.astro';
 import { CTA_LINKS } from '../lib/cta-links';
 import { buildEventJsonLd, EVENT, SITE_ALTERNATE_NAME, SITE_NAME } from '../lib/event';
@@ -73,7 +72,6 @@ const websiteJsonLd = {
   description={copy.pageDescription}
   structuredData={[eventJsonLd, organizationJsonLd, websiteJsonLd]}
 >
-  <NextEditionBanner />
   <Header immersive />
   <main>
     <HeroAffiche />

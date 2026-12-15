@@ -20,7 +20,7 @@ describe('NextEditionBanner.astro', () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NextEditionBanner);
 
-    expect(html).toContain(`revient les ${formatNextEditionDates('fr')}.`);
+    expect(html).toMatch(new RegExp(`revient les <strong[^>]*>${formatNextEditionDates('fr')}</strong>\\.`));
     expect(html).toContain('event-name');
     expect(html).not.toMatch(/<h[1-6]/);
     expect(html).not.toContain(EVENT.venue.shortName);
@@ -30,7 +30,7 @@ describe('NextEditionBanner.astro', () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NextEditionBanner, { request: new Request('https://example.com/en') });
 
-    expect(html).toContain(`is back on ${formatNextEditionDates('en')}.`);
+    expect(html).toMatch(new RegExp(`is back on <strong[^>]*>${formatNextEditionDates('en')}</strong>\\.`));
     expect(html).toContain('aria-label="Next edition"');
   });
 });

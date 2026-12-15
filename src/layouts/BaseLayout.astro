@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/eb-garamond/wght.css';
+import NextEditionBanner from '../components/NextEditionBanner.astro';
 import '@fontsource-variable/eb-garamond/wght-italic.css';
 import '../styles/global.css';
 import ebGaramondLatinNormalUrl from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url';
@@ -277,6 +278,7 @@ const analyticsEnabled = import.meta.env.PROD && Boolean(posthogKey);
   </head>
   <body class="bg-brand-cream text-brand-black font-sans">
     <a class="skip-link" href="#contenu">{copy.skipLink}</a>
+    <NextEditionBanner />
     <slot />
     <script is:inline>
       /* Le <main> appartient à chaque page ; le layout lui pose la cible du

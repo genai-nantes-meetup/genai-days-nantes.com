@@ -1,12 +1,13 @@
 ---
 /**
- * Bandeau discret en tête de la page d'accueil : annonce les dates de
- * l'édition suivante sans modifier la page de l'édition en cours. Texte
+ * Banner rendered by BaseLayout.astro on every page: announces the next
+ * edition dates without changing the current edition's pages. The
+ * aftermovie link targets the home page section, so it works from any page. Texte
  * simple (pas de titre) pour ne pas peser sur la hiérarchie SEO de la page.
  */
 import EventName from './EventName.astro';
 import { formatNextEditionDates, getAftermovieEmbedUrl } from '../lib/event';
-import { getLocaleFromPath } from '../lib/i18n';
+import { getLocaleFromPath, localizePath } from '../lib/i18n';
 import EVENT from '../content/event.json';
 
 const locale = getLocaleFromPath(Astro.url.pathname);
@@ -15,12 +16,12 @@ const hasAftermovie = getAftermovieEmbedUrl() !== null;
 const copy = {
   fr: {
     label: 'Prochaine édition',
-    backOn: `revient les ${dates}.`,
+    backOn: 'revient les',
     aftermovie: `Revoir l’aftermovie ${EVENT.year}`,
   },
   en: {
     label: 'Next edition',
-    backOn: `is back on ${dates}.`,
+    backOn: 'is back on',
     aftermovie: `Watch the ${EVENT.year} aftermovie`,
   },
 }[locale];
@@ -28,21 +29,23 @@ const copy = {
 
 <aside class="next-edition-banner" aria-label={copy.label} data-next-edition-banner>
   <p>
-    <EventName /> {copy.backOn}
+    <EventName /> {copy.backOn} <strong>{dates}</strong>.
     {hasAftermovie && (
-      <a href="#aftermovie">{copy.aftermovie}</a>
+      <a href={`${localizePath('/', locale)}#aftermovie`}>{copy.aftermovie}</a>
     )}
   </p>
 </aside>
 
 <style>
   .next-edition-banner {
-    padding: 0.55rem var(--layout-gutter);
-    background: var(--color-brand-night);
-    color: var(--color-brand-cream);
+    padding: 0.8rem var(--layout-gutter);
+    /* Brand blue, not night: the immersive header below is night too, and
+     * the banner must stand apart from it. White on this blue is about 7:1. */
+    background: var(--color-brand-blue);
+    color: var(--color-brand-white);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.35;
+    font-size: 1rem;
+    line-height: 1.4;
     text-align: center;
   }
 
@@ -50,22 +53,27 @@ const copy = {
     margin: 0;
   }
 
-  .next-edition-banner a {
-    margin-inline-start: 0.5rem;
-    color: inherit;
+  .next-edition-banner strong {
     font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: var(--color-brand-orange);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+  }
+
+  .next-edition-banner a {
+    display: inline-block;
+    margin-inline-start: 0.75rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-brand-white);
+    color: var(--color-brand-blue);
+    font-weight: 700;
+    text-decoration: none;
   }
 
   .next-edition-banner a:hover {
-    color: var(--color-brand-orange);
+    background: var(--color-brand-cream-deep);
   }
 
   .next-edition-banner a:focus-visible {
-    outline: 2px solid var(--color-brand-orange);
+    outline: 2px solid var(--color-brand-white);
     outline-offset: 2px;
   }
 </style>
