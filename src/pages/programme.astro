@@ -7,7 +7,6 @@ import { formatEventDateLabel, buildEventJsonLd } from '../lib/event';
 import EVENT from '../content/event.json';
 import { CTA_LINKS } from '../lib/cta-links';
 import { getLocaleFromPath, localizePath } from '../lib/i18n';
-import AdmissionTicketSection from '../components/AdmissionTicketSection.astro';
 import EditorialGrid from '../components/EditorialGrid.astro';
 import LabelArchive from '../components/LabelArchive.astro';
 
@@ -77,8 +76,6 @@ const breadcrumbJsonLd = {
     </section>
 
     <ScheduleSection />
-
-    <AdmissionTicketSection />
   </main>
   <Footer grid />
   <LabelArchive />
