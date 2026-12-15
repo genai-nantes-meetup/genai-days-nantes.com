@@ -76,7 +76,7 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
       </div>
       {talks.length > 0 && (
         <nav class="aftermovie-section__talks" aria-label={copy.talksLabel}>
-          <p class="aftermovie-section__talks-label">{copy.talksLabel}</p>
+          <h3 class="aftermovie-section__talks-label">{copy.talksLabel}</h3>
           <ul>
             {talks.map((talk) => (
               <li>
@@ -145,10 +145,11 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
   }
 
   .aftermovie-section__talks-label {
-    margin: 0 0 0.75rem;
+    margin: 0.5rem 0 1rem;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
     font-weight: 700;
+    line-height: 1.2;
   }
 
   .aftermovie-section__talks ul {
