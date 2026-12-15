@@ -20,6 +20,7 @@ import {
   YOUTUBE_THUMBNAIL_WIDTH,
 } from '../lib/event';
 import { getLocaleFromPath } from '../lib/i18n';
+import { getCollection } from 'astro:content';
 import { getLocalizedCollection } from '../lib/localized-content';
 import EVENT from '../content/event.json';
 
@@ -44,12 +45,16 @@ const copy = {
 }[locale];
 
 const sessions = await getLocalizedCollection('sessions', locale);
+const speakers = await getCollection('speakers');
 const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
   const entry = sessions.find((candidate) => candidate.id === session);
   if (!entry) throw new Error(`event.json aftermovie.talks: unknown session "${session}"`);
   const cover = getYouTubeThumbnailUrl(url);
   if (!cover) throw new Error(`event.json aftermovie.talks: "${url}" is not a YouTube video URL`);
-  return { title: entry.data.title, url, cover };
+  const speakerNames = entry.data.speakerSlugs
+    .map((slug) => speakers.find((speaker) => speaker.id === slug)?.data.name ?? slug)
+    .join(', ');
+  return { title: entry.data.title, speakerNames, url, cover };
 });
 ---
 
@@ -96,7 +101,10 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
                       <path d="M10 8l6 4-6 4z" />
                     </svg>
                   </span>
-                  <span class="aftermovie-section__talk-title">{talk.title}</span>
+                  <span class="aftermovie-section__talk-text">
+                    <span class="aftermovie-section__talk-title">{talk.title}</span>
+                    {talk.speakerNames && <span class="aftermovie-section__talk-speakers">{talk.speakerNames}</span>}
+                  </span>
                 </a>
               </li>
             ))}
@@ -163,12 +171,37 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
 
   .aftermovie-section__talks a {
     display: grid;
-    gap: 0.6rem;
+    align-content: start;
+    gap: 0.85rem;
     color: var(--color-brand-black);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.35;
     text-decoration: none;
+  }
+
+  /* Same type as talk titles and speakers in the programme
+   * (ScheduleSection: bold sans title, smaller bold speaker line). */
+  .aftermovie-section__talk-text {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .aftermovie-section__talk-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .aftermovie-section__talk-speakers {
+    color: rgb(from var(--color-brand-black) r g b / 68%);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
   }
 
   .aftermovie-section__talk-cover {

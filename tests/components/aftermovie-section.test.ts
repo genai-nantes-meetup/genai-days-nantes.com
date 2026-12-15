@@ -50,6 +50,7 @@ describe('AftermovieSection.astro', () => {
     }
     expect(html).toMatch(/mqdefault\.jpg"[^>]*loading="lazy"/);
     expect(html).toContain('aria-label="Revoir des conférences"');
+    expect(html).toContain('aftermovie-section__talk-speakers');
     expect(html).toContain('vidéo YouTube, ouvre un nouvel onglet');
     expect(html).toMatch(/target="_blank" rel="noopener"/);
   });
