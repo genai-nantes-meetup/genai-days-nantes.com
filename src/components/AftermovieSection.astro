@@ -5,13 +5,20 @@
  * charge en différé (loading="lazy") : sous la ligne de flottaison, elle ne
  * pèse ni sur le LCP ni sur le CLS (ratio réservé par aspect-ratio).
  *
- * Below the player, links to talk recordings on YouTube, listed in
+ * Below the player, cards link to talk recordings on YouTube, listed in
  * event.json (aftermovie.talks). Each entry names a session slug, so the
- * label comes from the programme in the page language. An unknown slug
- * fails the build instead of rendering a dead link.
+ * label comes from the programme in the page language. An unknown slug or a
+ * non-YouTube URL fails the build instead of rendering a dead card. Covers
+ * load lazily from i.ytimg.com.
  */
 import EventName from './EventName.astro';
-import { formatNextEditionDates, getAftermovieEmbedUrl } from '../lib/event';
+import {
+  formatNextEditionDates,
+  getAftermovieEmbedUrl,
+  getYouTubeThumbnailUrl,
+  YOUTUBE_THUMBNAIL_HEIGHT,
+  YOUTUBE_THUMBNAIL_WIDTH,
+} from '../lib/event';
 import { getLocaleFromPath } from '../lib/i18n';
 import { getLocalizedCollection } from '../lib/localized-content';
 import EVENT from '../content/event.json';
@@ -40,7 +47,9 @@ const sessions = await getLocalizedCollection('sessions', locale);
 const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
   const entry = sessions.find((candidate) => candidate.id === session);
   if (!entry) throw new Error(`event.json aftermovie.talks: unknown session "${session}"`);
-  return { title: entry.data.title, url };
+  const cover = getYouTubeThumbnailUrl(url);
+  if (!cover) throw new Error(`event.json aftermovie.talks: "${url}" is not a YouTube video URL`);
+  return { title: entry.data.title, url, cover };
 });
 ---
 
@@ -72,11 +81,22 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
             {talks.map((talk) => (
               <li>
                 <a href={talk.url} target="_blank" rel="noopener" aria-label={`${talk.title}${copy.talkHint}`}>
-                  <svg class="aftermovie-section__talk-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <circle cx="12" cy="12" r="12" />
-                    <path d="M10 8l6 4-6 4z" />
-                  </svg>
-                  <span>{talk.title}</span>
+                  <span class="aftermovie-section__talk-cover">
+                    <img
+                      src={talk.cover}
+                      alt=""
+                      width={YOUTUBE_THUMBNAIL_WIDTH}
+                      height={YOUTUBE_THUMBNAIL_HEIGHT}
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                    />
+                    <svg class="aftermovie-section__talk-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                      <circle cx="12" cy="12" r="12" />
+                      <path d="M10 8l6 4-6 4z" />
+                    </svg>
+                  </span>
+                  <span class="aftermovie-section__talk-title">{talk.title}</span>
                 </a>
               </li>
             ))}
@@ -132,41 +152,45 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
   }
 
   .aftermovie-section__talks ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .aftermovie-section__talks a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.85rem 0.4rem 0.45rem;
-    border: 1px solid rgb(57 54 54 / 18%);
-    border-radius: 999px;
-    background: var(--color-brand-white);
+    display: grid;
+    gap: 0.6rem;
     color: var(--color-brand-black);
     font-family: var(--font-sans);
     font-size: 0.875rem;
-    line-height: 1.3;
+    line-height: 1.35;
     text-decoration: none;
-    transition: border-color 160ms ease;
   }
 
-  .aftermovie-section__talks a:hover {
-    border-color: var(--color-brand-orange);
+  .aftermovie-section__talk-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-brand-night);
   }
 
-  .aftermovie-section__talks a:focus-visible {
-    outline: 2px solid var(--color-brand-blue);
-    outline-offset: 2px;
+  .aftermovie-section__talk-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .aftermovie-section__talk-icon {
-    flex: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
   }
 
   .aftermovie-section__talk-icon circle {
@@ -175,5 +199,23 @@ const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
 
   .aftermovie-section__talk-icon path {
     fill: var(--color-brand-white);
+  }
+
+  .aftermovie-section__talks a:hover .aftermovie-section__talk-title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .aftermovie-section__talks a:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aftermovie-section__talks a:hover .aftermovie-section__talk-cover img {
+      transform: scale(1.04);
+    }
   }
 </style>

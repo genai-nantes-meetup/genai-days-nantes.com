@@ -56,11 +56,10 @@ export function formatNextEditionDates(locale: Locale = 'fr'): string {
     : `${day(start)} et ${day(end)} ${month} ${year}`;
 }
 
-/* Lien d'intégration de l'aftermovie, déduit de l'URL YouTube saisie dans
- * event.json (formes watch?v=, youtu.be/ et /embed/). Domaine
- * youtube-nocookie.com : pas de cookie YouTube tant que la vidéo n'est pas lue.
- * null quand l'URL est vide ou n'est pas une vidéo YouTube. */
-export function getAftermovieEmbedUrl(url: string = eventData.aftermovie.url): string | null {
+/* Id of a YouTube video from the URL forms editors paste into event.json
+ * (watch?v=, youtu.be/ and /embed/). null when the URL is empty or is not a
+ * YouTube video. */
+export function getYouTubeVideoId(url: string): string | null {
   if (url === '') return null;
 
   const parsed = new URL(url);
@@ -69,7 +68,24 @@ export function getAftermovieEmbedUrl(url: string = eventData.aftermovie.url): s
     ? parsed.pathname.slice(1)
     : parsed.searchParams.get('v') ?? parsed.pathname.match(/^\/embed\/([^/]+)/)?.[1];
 
+  return id || null;
+}
+
+/* Lien d'intégration de l'aftermovie. Domaine youtube-nocookie.com : pas de
+ * cookie YouTube tant que la vidéo n'est pas lue. */
+export function getAftermovieEmbedUrl(url: string = eventData.aftermovie.url): string | null {
+  const id = getYouTubeVideoId(url);
   return id ? `https://www.youtube-nocookie.com/embed/${id}?rel=0` : null;
+}
+
+/* Cover image YouTube generates for every video. mqdefault is 320x180
+ * (16:9, no letterbox bars) and weighs about 15 KB, enough for a small card. */
+export const YOUTUBE_THUMBNAIL_WIDTH = 320;
+export const YOUTUBE_THUMBNAIL_HEIGHT = 180;
+
+export function getYouTubeThumbnailUrl(url: string): string | null {
+  const id = getYouTubeVideoId(url);
+  return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
 }
 
 export function formatEventDateShort(): string {
