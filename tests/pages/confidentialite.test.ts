@@ -14,8 +14,8 @@ describe('confidentialite.astro', () => {
     expect(html).toContain('Rémi Wetteren');
     expect(html).toContain('hello@genai-days-nantes.com');
     expect(html).toContain('Rémi Wetteren');
-    expect(html).toContain('Vercel Inc.');
-    expect(html).toContain('440 N Barranca Avenue #4133');
+    expect(html).toContain('Cloudflare, Inc.');
+    expect(html).toContain('101 Townsend Street');
   });
 
   it('documents every data flow and how visitors can exercise their rights', async () => {
