@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
-import vercel from '@astrojs/vercel';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 
@@ -74,7 +74,9 @@ export default defineConfig({
       },
     }),
   ],
-  adapter: vercel(),
+  /* Les tests tournent sous Node : le plugin Vite de Cloudflare exécute le code
+   * dans workerd et casse la pré-optimisation d'Astro sous Vitest. */
+  adapter: process.env.VITEST ? undefined : cloudflare(),
   vite: {
     plugins: [
       tailwindcss(),
