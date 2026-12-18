@@ -11,12 +11,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node scripts/sync-content-store.mjs && vitest run"
+    "test": "VITEST=1 node scripts/sync-content-store.mjs && VITEST=1 vitest run"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/react": "^6.0.4",
     "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/vercel": "^11.0.22",
     "@fontsource-variable/eb-garamond": "^5.3.0",
     "@fontsource/special-elite": "^5.3.0",
     "@hiseb/confetti": "2.2.0",
