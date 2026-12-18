@@ -27,6 +27,19 @@
     "x": "https://x.com/GenAINantes"
   },
   "contactEmail": "hello@genai-days-nantes.com",
+  "nextEdition": {
+    "startDate": "2027-11-17",
+    "endDate": "2027-11-18"
+  },
+  "aftermovie": {
+    "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E",
+    "talks": [
+      { "session": "agentic-coding", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" },
+      { "session": "souverainete-ia", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" },
+      { "session": "voice-agents", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" },
+      { "session": "rex-chine", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" }
+    ]
+  },
   "en": {
     "tagline": "Generative AI is already in your company. Now comes the hard part.",
     "description": "A one-day generative AI conference in Nantes, France, for the people who decide on AI and the people who implement it: two complementary tracks, real-world case studies and a Startup Contest. Talks are delivered in French."
