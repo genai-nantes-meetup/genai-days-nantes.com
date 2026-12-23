@@ -20,7 +20,9 @@ const eventData = JSON.parse(readFileSync(join(__dirname, 'src/content/event.jso
  * par exemple pour une préversion. `import.meta.env.SITE` la relaie au code. */
 const envFile = join(__dirname, '.env');
 const dotEnv = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')) : {};
-const siteUrl = (process.env.SITE_URL || dotEnv.SITE_URL || eventData.url).replace(/\/+$/, '');
+const rawSiteUrl = (process.env.SITE_URL || dotEnv.SITE_URL || eventData.url).trim();
+/* Un domaine seul (`example.org`) est accepté : Astro exige une URL complète. */
+const siteUrl = (/^https?:\/\//i.test(rawSiteUrl) ? rawSiteUrl : `https://${rawSiteUrl}`).replace(/\/+$/, '');
 
 /* Le sitemap ne voit pas les collections : il relit le frontmatter des sessions
  * pour écarter les pages des sessions de secours et de leurs seuls intervenants,
