@@ -22,7 +22,6 @@ import {
 } from "../../lib/speakers";
 import { toISODateTime } from "../../lib/event";
 import EVENT from "../../content/event.json";
-import { getSocialImageUrl } from "../../lib/social-image";
 import { stripMarkdownToPlainText } from "../../lib/markdown";
 import { isUnlistedSession } from "../../lib/listing";
 
@@ -254,7 +253,7 @@ const sessionJsonLd = {
   eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
   eventStatus: "https://schema.org/EventScheduled",
   inLanguage: "fr",
-  image: [getSocialImageUrl(socialImage?.src ?? EVENT.image, siteUrl)],
+  image: [new URL(socialImage?.src ?? EVENT.image, siteUrl).href],
   superEvent: { "@id": `${siteUrl}#event` },
   organizer: { "@id": `${siteUrl}#organizer` },
   location: {

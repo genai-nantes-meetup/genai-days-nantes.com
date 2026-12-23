@@ -1,4 +1,4 @@
-/* Le site tourne avec trailingSlash: 'never'. En production, Vercel renvoie
+/* Le site tourne avec trailingSlash: 'never'. En production, Cloudflare renvoie
  * /fr/ vers /fr (301), puis la route /fr renvoie vers /. Le serveur de dev
  * d'Astro répond 404 sur /fr/ à la place : cette fonction donne la cible de la
  * même redirection pour le middleware de dev déclaré dans astro.config.mjs. */
