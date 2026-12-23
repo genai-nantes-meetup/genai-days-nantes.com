@@ -80,7 +80,7 @@ export default defineConfig({
   vite: {
     plugins: [
       tailwindcss(),
-      /* En dev seulement : Vercel redirige déjà /fr/ vers /fr en production,
+      /* En dev seulement : Cloudflare redirige déjà /fr/ vers /fr en production,
        * le serveur de dev d'Astro répondait 404. */
       {
         name: 'dev-trailing-slash-redirect',

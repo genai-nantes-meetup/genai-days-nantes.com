@@ -9,7 +9,6 @@ import BackToTop from '../components/BackToTop.astro';
 import AgoraPopup from '../components/AgoraPopup.astro';
 import { EVENT, EVENT_YEAR, SITE_NAME, formatEventDateLabel } from '../lib/event';
 import { POSTHOG_API_HOST, POSTHOG_UI_HOST } from '../lib/analytics';
-import { getSocialImageUrl } from '../lib/social-image';
 import { getAlternatePaths, getLocaleFromPath, LOCALES, OG_LOCALES } from '../lib/i18n';
 
 interface Props {
@@ -33,7 +32,7 @@ const {
   },
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
 } = Astro.props;
-const socialImageUrl = getSocialImageUrl(socialImage.src, Astro.site ?? Astro.url.origin);
+const socialImageUrl = new URL(socialImage.src, Astro.site ?? Astro.url.origin).href;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const socialImageAlt = socialImage.alt;
 /* Le français reste la version par défaut (x-default) : c'est la langue de
