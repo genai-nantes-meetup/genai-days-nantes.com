@@ -1,12 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { loadEnv } from 'vite';
+import { parseEnv } from 'node:util';
 import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 
-import { readdirSync, readFileSync } from 'fs';
+import { readdirSync, readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { getAlternatePaths } from './src/lib/i18n.ts';
@@ -18,7 +18,9 @@ const eventData = JSON.parse(readFileSync(join(__dirname, 'src/content/event.jso
 
 /* SITE_URL (variable de build ou .env) remplace l'URL publique de event.json,
  * par exemple pour une préversion. `import.meta.env.SITE` la relaie au code. */
-const siteUrl = (loadEnv('production', __dirname, 'SITE_').SITE_URL || eventData.url).replace(/\/+$/, '');
+const envFile = join(__dirname, '.env');
+const dotEnv = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')) : {};
+const siteUrl = (process.env.SITE_URL || dotEnv.SITE_URL || eventData.url).replace(/\/+$/, '');
 
 /* Le sitemap ne voit pas les collections : il relit le frontmatter des sessions
  * pour écarter les pages des sessions de secours et de leurs seuls intervenants,
