@@ -4,7 +4,8 @@ import PRICING from '../content/pricing.json';
 import { INTL_LOCALES, type Locale } from './i18n';
 
 export const EVENT = eventData;
-export const EVENT_URL = eventData.url;
+// Follows the `site` of astro.config.mjs, which the SITE_URL variable can override.
+export const EVENT_URL: string = import.meta.env.SITE || eventData.url;
 export const EVENT_YEAR = eventData.year;
 
 // Name declared to search engines (og:site_name, WebSite JSON-LD). Mixed case and without the year,

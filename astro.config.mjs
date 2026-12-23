@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
@@ -14,6 +15,10 @@ import { getSlashlessRedirect } from './src/lib/trailing-slash.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const eventData = JSON.parse(readFileSync(join(__dirname, 'src/content/event.json'), 'utf8'));
+
+/* SITE_URL (variable de build ou .env) remplace l'URL publique de event.json,
+ * par exemple pour une préversion. `import.meta.env.SITE` la relaie au code. */
+const siteUrl = (loadEnv('production', __dirname, 'SITE_').SITE_URL || eventData.url).replace(/\/+$/, '');
 
 /* Le sitemap ne voit pas les collections : il relit le frontmatter des sessions
  * pour écarter les pages des sessions de secours et de leurs seuls intervenants,
@@ -48,7 +53,7 @@ const unlistedPaths = new Set(
 
 // https://astro.build/config
 export default defineConfig({
-  site: eventData.url,
+  site: siteUrl,
   trailingSlash: 'never',
   integrations: [
     react(),
@@ -62,7 +67,7 @@ export default defineConfig({
       serialize(item) {
         const alternates = getAlternatePaths(new URL(item.url).pathname);
         if (!alternates) return item;
-        const toUrl = (/** @type {string} */ path) => new URL(path, eventData.url).href;
+        const toUrl = (/** @type {string} */ path) => new URL(path, siteUrl).href;
         return {
           ...item,
           links: [
