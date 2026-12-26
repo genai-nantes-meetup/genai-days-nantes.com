@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["julien-lesaicherre"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=zFMyYh6ASnU"
 themes: ["Agents vocaux", "Stratégie IA", "Transformation"]
 illustration:
   alt: "Une onde vocale lumineuse perce un mur d'écrans et d'icônes pour révéler une enceinte"

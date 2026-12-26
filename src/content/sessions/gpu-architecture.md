@@ -8,6 +8,7 @@ durationMinutes: 30
 room: ""
 speakerSlugs: ["olivier-lauvray"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=4mhGZrO7SDA"
 themes: ["GPU", "Architecture matérielle"]
 illustration:
   alt: "Une bouilloire géante surplombe un bâtiment de datacenter et libère un panache de vapeur"

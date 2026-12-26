@@ -113,7 +113,9 @@ const venueIllustration = '/images/hotel-region-banner-genai-days-web-optimized.
 <style>
   .venue-spotlight {
     position: relative;
-    padding: var(--space-section-compact) 0;
+    /* Last section before the footer on the home page: a large bottom space
+     * so the venue card does not sit against the footer. */
+    padding: var(--space-section-compact) 0 calc(2 * var(--space-section-calm));
     background: var(--color-brand-cream);
     color: var(--color-brand-black);
   }

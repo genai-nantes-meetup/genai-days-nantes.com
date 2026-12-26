@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["florian-bruniaux"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=9JY7cYculkE"
 themes: ["Harness engineering", "Pull requests", "CI", "Code review", "Contrôles locaux", "Context engineering"]
 illustration:
   alt: "Une silhouette se tient la tête, dépassée, face à un écran de code et une page blanche marquée d'un point d'interrogation"

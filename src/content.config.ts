@@ -112,6 +112,9 @@ const sessions = defineCollection({
       })
       .optional(),
     format: z.enum(['keynote', 'talk', 'table-ronde', 'atelier', 'concours', 'podcast']),
+    /* YouTube video of the talk, set once the recording is published. Shown on
+     * the session page and in the talk covers under the home aftermovie. */
+    recordingUrl: z.string().url().optional(),
     themes: z.array(z.string()).optional(),
     illustration: z
       .object({

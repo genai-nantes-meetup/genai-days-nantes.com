@@ -9,6 +9,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["antoine-brossault"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=YQY8pUDvzds"
 themes: ["Agents IA", "Gouvernance", "Sécurité des agents", "Cloudflare OS"]
 illustration:
   alt: "Une silhouette de dos regarde un flot de données défiler en surimpression d'une ville nocturne"

@@ -41,6 +41,54 @@ export function formatEventDateLabel(locale: Locale = 'fr'): string {
   }).format(date);
 }
 
+/* Dates de l'édition suivante, annoncées sur la page de l'édition en cours
+ * sans toucher à ses données (date, lieu, JSON-LD Event). Le lieu n'est pas
+ * encore annoncé : ne pas l'ajouter ici. */
+export function formatNextEditionDates(locale: Locale = 'fr'): string {
+  const start = new Date(`${eventData.nextEdition.startDate}T00:00:00`);
+  const end = new Date(`${eventData.nextEdition.endDate}T00:00:00`);
+  const intlLocale = INTL_LOCALES[locale];
+  const day = (date: Date) => new Intl.DateTimeFormat(intlLocale, { day: 'numeric' }).format(date);
+  const month = new Intl.DateTimeFormat(intlLocale, { month: 'long' }).format(end);
+  const year = new Intl.DateTimeFormat(intlLocale, { year: 'numeric' }).format(end);
+
+  return locale === 'en'
+    ? `${month} ${day(start)} and ${day(end)}, ${year}`
+    : `${day(start)} et ${day(end)} ${month} ${year}`;
+}
+
+/* Id of a YouTube video from the URL forms editors paste into event.json
+ * (watch?v=, youtu.be/ and /embed/). null when the URL is empty or is not a
+ * YouTube video. */
+export function getYouTubeVideoId(url: string): string | null {
+  if (url === '') return null;
+
+  const parsed = new URL(url);
+  const host = parsed.hostname.replace(/^www\./, '');
+  const id = host === 'youtu.be'
+    ? parsed.pathname.slice(1)
+    : parsed.searchParams.get('v') ?? parsed.pathname.match(/^\/embed\/([^/]+)/)?.[1];
+
+  return id || null;
+}
+
+/* Lien d'intégration de l'aftermovie. Domaine youtube-nocookie.com : pas de
+ * cookie YouTube tant que la vidéo n'est pas lue. */
+export function getAftermovieEmbedUrl(url: string = eventData.aftermovie.url): string | null {
+  const id = getYouTubeVideoId(url);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}?rel=0` : null;
+}
+
+/* Cover image YouTube generates for every video. mqdefault is 320x180
+ * (16:9, no letterbox bars) and weighs about 15 KB, enough for a small card. */
+export const YOUTUBE_THUMBNAIL_WIDTH = 320;
+export const YOUTUBE_THUMBNAIL_HEIGHT = 180;
+
+export function getYouTubeThumbnailUrl(url: string): string | null {
+  const id = getYouTubeVideoId(url);
+  return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
+}
+
 export function formatEventDateShort(): string {
   const [year, month, day] = eventData.date.split('-');
   return `${day}.${month}.${year}`;

@@ -1,0 +1,337 @@
+---
+/**
+ * Aftermovie de l'édition en cours, en bas de la page d'accueil, avec les
+ * dates de l'édition suivante. L'iframe vient de youtube-nocookie.com et se
+ * charge en différé (loading="lazy") : sous la ligne de flottaison, elle ne
+ * pèse ni sur le LCP ni sur le CLS (ratio réservé par aspect-ratio).
+ *
+ * Below the player, cards link to talk recordings on YouTube: the sessions
+ * named in event.json (aftermovie.featuredTalks, in that order) that have a
+ * `recordingUrl` in their frontmatter, titled in the page language, then a
+ * last card to the full playlist (aftermovie.playlistUrl). An unknown slug,
+ * a missing recording or a non-YouTube URL fails the build instead of
+ * rendering a dead card. Covers load lazily from i.ytimg.com.
+ */
+import EventName from './EventName.astro';
+import {
+  formatNextEditionDates,
+  getAftermovieEmbedUrl,
+  getYouTubeThumbnailUrl,
+  YOUTUBE_THUMBNAIL_HEIGHT,
+  YOUTUBE_THUMBNAIL_WIDTH,
+} from '../lib/event';
+import { getLocaleFromPath } from '../lib/i18n';
+import { getCollection } from 'astro:content';
+import { getLocalizedCollection } from '../lib/localized-content';
+import { excludeUnlistedSessions } from '../lib/listing';
+import EVENT from '../content/event.json';
+
+const locale = getLocaleFromPath(Astro.url.pathname);
+const embedUrl = getAftermovieEmbedUrl();
+const dates = formatNextEditionDates(locale);
+const copy = {
+  fr: {
+    title: `L’aftermovie ${EVENT.year}`,
+    lede: `Rendez-vous les ${dates} pour la prochaine édition.`,
+    iframeTitle: `Aftermovie GenAI Days ${EVENT.year}`,
+    talksLabel: 'Revoir des conférences',
+    talkHint: ', vidéo YouTube, ouvre un nouvel onglet',
+    playlistTitle: 'Toutes les conférences',
+    playlistHint: 'Voir la playlist complète sur YouTube',
+    playlistCount: (count: number) => `${count} conférences`,
+    playlistLabel: 'Toutes les conférences, playlist YouTube, ouvre un nouvel onglet',
+  },
+  en: {
+    title: `The ${EVENT.year} aftermovie`,
+    lede: `See you on ${dates} for the next edition.`,
+    iframeTitle: `GenAI Days ${EVENT.year} aftermovie`,
+    talksLabel: 'Watch talks (in French)',
+    talkHint: ', YouTube video, opens in a new tab',
+    playlistTitle: 'All the talks',
+    playlistHint: 'See the full playlist on YouTube',
+    playlistCount: (count: number) => `${count} talks`,
+    playlistLabel: 'All the talks, YouTube playlist, opens in a new tab',
+  },
+}[locale];
+
+const sessions = await getLocalizedCollection('sessions', locale);
+const speakers = await getCollection('speakers');
+const talks = EVENT.aftermovie.featuredTalks.map((slug) => {
+  const entry = excludeUnlistedSessions(sessions).find((candidate) => candidate.id === slug);
+  if (!entry) throw new Error(`event.json aftermovie.featuredTalks: unknown or unlisted session "${slug}"`);
+  const url = entry.data.recordingUrl;
+  if (!url) throw new Error(`event.json aftermovie.featuredTalks: session "${slug}" has no recordingUrl`);
+  const cover = getYouTubeThumbnailUrl(url);
+  if (!cover) throw new Error(`session "${slug}": recordingUrl "${url}" is not a YouTube video URL`);
+  const speakerNames = entry.data.speakerSlugs
+    .map((speakerSlug) => speakers.find((speaker) => speaker.id === speakerSlug)?.data.name ?? speakerSlug)
+    .join(', ');
+  return { title: entry.data.title, speakerNames, url, cover };
+});
+const playlistUrl = EVENT.aftermovie.playlistUrl;
+/* Playlist card cover: a mosaic of the first four recorded talks that are not
+ * featured above, so the card previews what is behind the link. */
+const recordedSessions = excludeUnlistedSessions(sessions)
+  .filter((entry) => entry.data.recordingUrl)
+  .sort((a, b) => a.data.startTime.localeCompare(b.data.startTime));
+const PLAYLIST_MOSAIC_SIZE = 4;
+const playlistCovers = recordedSessions
+  .filter((entry) => !EVENT.aftermovie.featuredTalks.includes(entry.id))
+  .slice(0, PLAYLIST_MOSAIC_SIZE)
+  .map((entry) => getYouTubeThumbnailUrl(entry.data.recordingUrl as string))
+  .filter((cover): cover is string => cover !== null);
+const recordedCount = recordedSessions.length;
+---
+
+{embedUrl && (
+  <section id="aftermovie" class="aftermovie-section" aria-labelledby="aftermovie-title">
+    <div class="aftermovie-section__inner">
+      <header class="aftermovie-section__heading">
+        <h2 id="aftermovie-title" class="type-section-title">
+          <EventName /> · {copy.title}
+        </h2>
+        <p>{copy.lede}</p>
+      </header>
+      <div class="aftermovie-section__player">
+        <iframe
+          src={embedUrl}
+          title={copy.iframeTitle}
+          width="1280"
+          height="720"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+      {talks.length > 0 && (
+        <nav class="aftermovie-section__talks" aria-label={copy.talksLabel}>
+          <h3 class="aftermovie-section__talks-label">{copy.talksLabel}</h3>
+          <ul>
+            {talks.map((talk) => (
+              <li>
+                <a href={talk.url} target="_blank" rel="noopener" aria-label={`${talk.title}${copy.talkHint}`}>
+                  <span class="aftermovie-section__talk-cover">
+                    <img
+                      src={talk.cover}
+                      alt=""
+                      width={YOUTUBE_THUMBNAIL_WIDTH}
+                      height={YOUTUBE_THUMBNAIL_HEIGHT}
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                    />
+                    <svg class="aftermovie-section__talk-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                      <circle cx="12" cy="12" r="12" />
+                      <path d="M10 8l6 4-6 4z" />
+                    </svg>
+                  </span>
+                  <span class="aftermovie-section__talk-text">
+                    <span class="aftermovie-section__talk-title">{talk.title}</span>
+                    {talk.speakerNames && <span class="aftermovie-section__talk-speakers">{talk.speakerNames}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+            {playlistUrl && (
+              <li>
+                <a href={playlistUrl} target="_blank" rel="noopener" aria-label={copy.playlistLabel}>
+                  <span class="aftermovie-section__talk-cover aftermovie-section__talk-cover--playlist">
+                    <span class="aftermovie-section__playlist-mosaic" aria-hidden="true">
+                      {playlistCovers.map((cover) => (
+                        <img
+                          src={cover}
+                          alt=""
+                          width={YOUTUBE_THUMBNAIL_WIDTH}
+                          height={YOUTUBE_THUMBNAIL_HEIGHT}
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="strict-origin-when-cross-origin"
+                        />
+                      ))}
+                    </span>
+                    <svg class="aftermovie-section__talk-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                      <circle cx="12" cy="12" r="12" />
+                      <path d="M6 7h9v1.8H6zm0 3.5h9v1.8H6zm0 3.5h5v1.8H6zm11-3.5v7l5-3.5z" />
+                    </svg>
+                    <span class="aftermovie-section__playlist-count">{copy.playlistCount(recordedCount)}</span>
+                  </span>
+                  <span class="aftermovie-section__talk-text">
+                    <span class="aftermovie-section__talk-title">{copy.playlistTitle}</span>
+                    <span class="aftermovie-section__talk-speakers">{copy.playlistHint}</span>
+                  </span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .aftermovie-section {
+    position: relative;
+    padding: var(--space-section-compact) var(--layout-gutter);
+    background: var(--color-brand-cream);
+    color: var(--color-brand-black);
+  }
+
+  .aftermovie-section__inner {
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--layout-editorial);
+    margin-inline: auto;
+  }
+
+  .aftermovie-section__heading h2 {
+    margin: 0;
+  }
+
+  .aftermovie-section__heading p {
+    margin: 0.5rem 0 0;
+    font-size: 1.125rem;
+  }
+
+  .aftermovie-section__player {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-brand-night);
+  }
+
+  .aftermovie-section__player iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .aftermovie-section__talks-label {
+    margin: 0.5rem 0 1rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .aftermovie-section__talks ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .aftermovie-section__talks a {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+    color: var(--color-brand-black);
+    font-family: var(--font-sans);
+    text-decoration: none;
+  }
+
+  /* Same type as talk titles and speakers in the programme
+   * (ScheduleSection: bold sans title, smaller bold speaker line). */
+  .aftermovie-section__talk-text {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .aftermovie-section__talk-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .aftermovie-section__talk-speakers {
+    color: rgb(from var(--color-brand-black) r g b / 68%);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .aftermovie-section__talk-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-brand-night);
+  }
+
+  .aftermovie-section__talk-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 2x2 mosaic dimmed under a night veil so the orange icon and the count
+   * stay legible whatever the covers look like. */
+  .aftermovie-section__playlist-mosaic {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .aftermovie-section__playlist-mosaic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(from var(--color-brand-night) r g b / 62%);
+  }
+
+  .aftermovie-section__playlist-mosaic img {
+    min-height: 0;
+  }
+
+  .aftermovie-section__playlist-count {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    background: var(--color-brand-night);
+    color: var(--color-brand-white);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .aftermovie-section__talk-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+
+  .aftermovie-section__talk-icon circle {
+    fill: var(--color-brand-orange);
+  }
+
+  .aftermovie-section__talk-icon path {
+    fill: var(--color-brand-white);
+  }
+
+  .aftermovie-section__talks a:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aftermovie-section__talks a:hover .aftermovie-section__talk-cover img {
+      transform: scale(1.04);
+    }
+  }
+</style>

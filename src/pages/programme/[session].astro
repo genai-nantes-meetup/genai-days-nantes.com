@@ -20,7 +20,7 @@ import {
   SPEAKER_PORTRAIT_DIMENSIONS,
   getSpeakerPortraitSrcset,
 } from "../../lib/speakers";
-import { toISODateTime } from "../../lib/event";
+import { getAftermovieEmbedUrl, toISODateTime } from "../../lib/event";
 import EVENT from "../../content/event.json";
 import { stripMarkdownToPlainText } from "../../lib/markdown";
 import { isUnlistedSession } from "../../lib/listing";
@@ -117,6 +117,9 @@ const copy = {
     roomFact: "Salle",
     descriptionPending: "Le détail de cette conférence sera publié prochainement.",
     themesLabel: "Thématiques de la session",
+    recordingHeading: "Revoir la conférence",
+    recordingTitle: (title: string) => `Enregistrement de la conférence : ${title}`,
+    recordingLink: "Ouvrir la vidéo sur YouTube",
     onStage: "Sur scène",
     speakerLabel: "Participant de la session",
     speakersLabel: "Participants de la session",
@@ -166,6 +169,9 @@ const copy = {
     roomFact: "Room",
     descriptionPending: "Details for this talk will be published soon.",
     themesLabel: "Session topics",
+    recordingHeading: "Watch the talk (in French)",
+    recordingTitle: (title: string) => `Talk recording: ${title}`,
+    recordingLink: "Open the video on YouTube",
     onStage: "On stage",
     speakerLabel: "Session speaker",
     speakersLabel: "Session speakers",
@@ -178,6 +184,8 @@ const copy = {
   },
 }[locale];
 
+const recordingUrl = session.data.recordingUrl;
+const recordingEmbedUrl = recordingUrl ? getAftermovieEmbedUrl(recordingUrl) : null;
 const formatLabel = copy.formatLabels[session.data.format];
 const themeLabels: Record<
   NonNullable<typeof session.data.illustration>["variant"],
@@ -467,6 +475,31 @@ const breadcrumbJsonLd = {
         <ul class="session-tags" aria-label={copy.themesLabel}>
           {themes.map((theme) => <li>{theme}</li>)}
         </ul>
+
+        {
+          recordingUrl && recordingEmbedUrl && (
+            <section class="session-recording" aria-labelledby="session-recording-title">
+              <h2 id="session-recording-title" class="session-recording__heading">
+                {copy.recordingHeading}
+              </h2>
+              <div class="session-recording__player">
+                <iframe
+                  src={recordingEmbedUrl}
+                  title={copy.recordingTitle(session.data.title)}
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                />
+              </div>
+              <a class="session-recording__link" href={recordingUrl} target="_blank" rel="noopener">
+                {copy.recordingLink}
+              </a>
+            </section>
+          )
+        }
 
         {
           /* Une session peut n'avoir personne d'annoncé sur scène, comme le podcast enregistré
@@ -893,6 +926,44 @@ const breadcrumbJsonLd = {
     letter-spacing: var(--tracking-label);
     line-height: 1.1;
     text-transform: uppercase;
+  }
+
+  .session-recording {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  .session-recording__heading {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .session-recording__player {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-brand-night);
+  }
+
+  .session-recording__player iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .session-recording__link {
+    justify-self: start;
+    color: var(--color-brand-black);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
 
   .session-speakers {

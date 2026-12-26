@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["gael-brisson"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=faawFNWSxeM"
 themes: ["Agents d'entreprise", "Shadow AI", "Knowledge management"]
 illustration:
   alt: "Un dirigeant observe des équipes au travail sur des écrans dans un bureau plongé dans la pénombre"

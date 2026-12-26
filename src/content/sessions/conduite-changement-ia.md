@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["camille-marini", "frederic-didier", "delphine-ziegler", "celine-haentzler"]
 format: "table-ronde"
+recordingUrl: "https://www.youtube.com/watch?v=Cw4eJx6_TDM"
 themes: ["Conduite du changement", "Acceptabilité de l'IA", "Formation des équipes"]
 illustration:
   alt: "Une foule lève le poing face à l'ombre d'un visage robotique qui la surplombe"

@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["theo-hubert"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=UYe2IMDWR0c"
 themes: ["SLM", "Compression de modèles", "IA embarquée"]
 illustration:
   alt: "Interaction entre une personne et un modèle d’IA compact"

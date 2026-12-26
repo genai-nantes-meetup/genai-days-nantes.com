@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["jean-yves-simon"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=yNoDPaRNMf0"
 themes: ["Produit", "Agentic coding", "Vélocité"]
 illustration:
   alt: "Une minuscule silhouette sur un escabeau, face à une immense tête de statue dont la chevelure se construit en blocs bleus et orange"

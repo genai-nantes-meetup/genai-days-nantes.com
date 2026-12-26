@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["tiffany-souterre"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=Z1dg1doFAFs"
 themes: ["Industrialisation IA", "Qualité des données", "MLOps"]
 illustration:
   alt: "Une porte lumineuse ouvre un passage isolé au milieu d'un océan de prototypes bloqués"

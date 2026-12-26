@@ -66,7 +66,7 @@ describe('speakers index page', () => {
     });
   });
 
-  it('shows remaining announcement slots and closes with the shared ticket', async () => {
+  it('shows remaining announcement slots without the pre-registration section', async () => {
     const speakers = await getListedSpeakers();
     const container = await createAstroContainer();
     const html = await container.renderToString(SpeakersIndexPage);
@@ -79,8 +79,8 @@ describe('speakers index page', () => {
     expect(html).not.toContain('+17');
     expect(html).not.toContain('speaker-tile__number');
     expect(html).toContain('/images/speaker_background-optimized.webp');
-    expect(html).toContain('id="pass-participant"');
-    expect(html).toContain(getTicketCtaCopy('fr').full);
+    expect(html).not.toContain('id="pass-participant"');
+    expect(html).not.toContain(getTicketCtaCopy('fr').full);
     expect(html).toContain('"@type":"CollectionPage"');
   });
 

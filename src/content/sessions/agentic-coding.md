@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["charli-idrac"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=E8eLwKUktqo"
 themes: ["AI Ops", "Support client", "Impact business", "AI factory"]
 illustration:
   alt: "Une pile de pages s'envole au-dessus d'une tête où un cerveau électronique surchargé s'illumine"

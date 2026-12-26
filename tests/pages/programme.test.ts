@@ -26,9 +26,7 @@ describe('programme.astro', () => {
     expect(html).toContain('class="programme-page"');
     expect(html).toContain('/images/hotel-region-banner-genai-days-optimized.webp');
     expect(html).toContain('class="schedule-section"');
-    expect(html).toContain('id="pass-participant"');
-    expect(html).toContain('/da/admission-ticket-blank-brick-v1-optimized.webp');
-    expect(html).not.toContain('/da/admission-ticket-blank-v1-optimized.webp');
+    expect(html).not.toContain('id="pass-participant"');
     expect(html).not.toContain('Une journée rythmée par deux parcours complémentaires');
     expect(html).toContain('Le programme IA générative de la journée');
     expect(html).toContain('Passez librement de l’un à l’autre entre les sessions.');
