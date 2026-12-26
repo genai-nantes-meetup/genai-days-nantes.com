@@ -16,6 +16,7 @@ import EventName from './EventName.astro';
 import {
   formatNextEditionDates,
   getAftermovieEmbedUrl,
+  getYouTubeWatchUrl,
   getYouTubeThumbnailUrl,
   YOUTUBE_THUMBNAIL_HEIGHT,
   YOUTUBE_THUMBNAIL_WIDTH,
@@ -66,7 +67,7 @@ const talks = EVENT.aftermovie.featuredTalks.map((slug) => {
   const speakerNames = entry.data.speakerSlugs
     .map((speakerSlug) => speakers.find((speaker) => speaker.id === speakerSlug)?.data.name ?? speakerSlug)
     .join(', ');
-  return { title: entry.data.title, speakerNames, url, cover };
+  return { title: entry.data.title, speakerNames, url: getYouTubeWatchUrl(url), cover };
 });
 const playlistUrl = EVENT.aftermovie.playlistUrl;
 /* Playlist card cover: a mosaic of the first four recorded talks that are not

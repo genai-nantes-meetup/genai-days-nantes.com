@@ -3,9 +3,13 @@ import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import AftermovieSection from '../../src/components/AftermovieSection.astro';
 import NextEditionBanner from '../../src/components/NextEditionBanner.astro';
-import { EVENT, formatNextEditionDates, getAftermovieEmbedUrl, getYouTubeThumbnailUrl } from '../../src/lib/event';
+import { EVENT, formatNextEditionDates, getAftermovieEmbedUrl, getYouTubePlaylistId, getYouTubeThumbnailUrl, getYouTubeWatchUrl } from '../../src/lib/event';
 
-const EMBED = 'https://www.youtube-nocookie.com/embed/abc123XYZ_-?rel=0';
+const PLAYLIST_ID = getYouTubePlaylistId() as string;
+const EMBED = `https://www.youtube-nocookie.com/embed/abc123XYZ_-?list=${PLAYLIST_ID}&rel=0`;
+
+/* Astro escapes "&" in attribute values, so rendered HTML carries "&amp;". */
+const inAttribute = (value: string) => value.replaceAll('&', '&amp;');
 
 describe('getAftermovieEmbedUrl', () => {
   it('turns every YouTube link shape into a privacy-enhanced embed URL', () => {
@@ -18,6 +22,14 @@ describe('getAftermovieEmbedUrl', () => {
   it('builds a cover URL from the same link shapes', () => {
     expect(getYouTubeThumbnailUrl('https://youtu.be/abc123XYZ_-')).toBe('https://i.ytimg.com/vi/abc123XYZ_-/mqdefault.jpg');
     expect(getYouTubeThumbnailUrl('')).toBeNull();
+  });
+
+  it('reads the playlist id and opens every video inside that playlist', () => {
+    expect(PLAYLIST_ID).toBeTruthy();
+    expect(getYouTubeWatchUrl('https://youtu.be/abc123XYZ_-')).toBe(
+      `https://www.youtube.com/watch?v=abc123XYZ_-&list=${PLAYLIST_ID}`,
+    );
+    expect(getYouTubeWatchUrl('https://example.com/video')).toBe('https://example.com/video');
   });
 
   it('returns null without a video', () => {
@@ -34,7 +46,7 @@ describe('AftermovieSection.astro', () => {
     const html = await container.renderToString(AftermovieSection);
 
     expect(html).toContain('id="aftermovie"');
-    expect(html).toContain(`src="${embedUrl}"`);
+    expect(html).toContain(`src="${inAttribute(embedUrl as string)}"`);
     expect(html).toContain('loading="lazy"');
     expect(html).toContain(`title="Aftermovie GenAI Days ${EVENT.year}"`);
     expect(html).toContain(`Rendez-vous les ${formatNextEditionDates('fr')} pour la prochaine édition.`);
@@ -51,7 +63,7 @@ describe('AftermovieSection.astro', () => {
       return url as string;
     });
     expect(urls).toHaveLength(4);
-    const positions = urls.map((url) => html.indexOf(`href="${url}"`));
+    const positions = urls.map((url) => html.indexOf(`href="${inAttribute(getYouTubeWatchUrl(url))}"`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     for (const url of urls) expect(html).toContain(`src="${getYouTubeThumbnailUrl(url)}"`);

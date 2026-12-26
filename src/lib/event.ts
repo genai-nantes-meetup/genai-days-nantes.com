@@ -72,11 +72,31 @@ export function getYouTubeVideoId(url: string): string | null {
   return id || null;
 }
 
-/* Lien d'intégration de l'aftermovie. Domaine youtube-nocookie.com : pas de
- * cookie YouTube tant que la vidéo n'est pas lue. */
+/* Id of the talks playlist, read from aftermovie.playlistUrl so the playlist is
+ * set in one place. null when no playlist URL is set. */
+export function getYouTubePlaylistId(url: string = eventData.aftermovie.playlistUrl): string | null {
+  if (url === '') return null;
+  return new URL(url).searchParams.get('list') || null;
+}
+
+/* Lien d'intégration d'une vidéo YouTube, ouverte dans la playlist des
+ * conférences pour que les visiteurs enchaînent les autres vidéos. Domaine
+ * youtube-nocookie.com : pas de cookie YouTube tant que la vidéo n'est pas lue. */
 export function getAftermovieEmbedUrl(url: string = eventData.aftermovie.url): string | null {
   const id = getYouTubeVideoId(url);
-  return id ? `https://www.youtube-nocookie.com/embed/${id}?rel=0` : null;
+  if (!id) return null;
+  const playlistId = getYouTubePlaylistId();
+  const list = playlistId ? `list=${encodeURIComponent(playlistId)}&` : '';
+  return `https://www.youtube-nocookie.com/embed/${id}?${list}rel=0`;
+}
+
+/* Watch link of a video inside the talks playlist. Falls back to the given URL
+ * when it is not a YouTube video or no playlist is set. */
+export function getYouTubeWatchUrl(url: string): string {
+  const id = getYouTubeVideoId(url);
+  const playlistId = getYouTubePlaylistId();
+  if (!id || !playlistId) return url;
+  return `https://www.youtube.com/watch?v=${id}&list=${encodeURIComponent(playlistId)}`;
 }
 
 /* Cover image YouTube generates for every video. mqdefault is 320x180

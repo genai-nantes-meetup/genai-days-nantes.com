@@ -20,7 +20,7 @@ import {
   SPEAKER_PORTRAIT_DIMENSIONS,
   getSpeakerPortraitSrcset,
 } from "../../lib/speakers";
-import { getAftermovieEmbedUrl, toISODateTime } from "../../lib/event";
+import { getAftermovieEmbedUrl, getYouTubeWatchUrl, toISODateTime } from "../../lib/event";
 import EVENT from "../../content/event.json";
 import { stripMarkdownToPlainText } from "../../lib/markdown";
 import { isUnlistedSession } from "../../lib/listing";
@@ -494,7 +494,7 @@ const breadcrumbJsonLd = {
                   allowfullscreen
                 />
               </div>
-              <a class="session-recording__link" href={recordingUrl} target="_blank" rel="noopener">
+              <a class="session-recording__link" href={getYouTubeWatchUrl(recordingUrl)} target="_blank" rel="noopener">
                 {copy.recordingLink}
               </a>
             </section>
