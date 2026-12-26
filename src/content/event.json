@@ -32,7 +32,9 @@
     "endDate": "2027-11-18"
   },
   "aftermovie": {
-    "url": "https://www.youtube.com/watch?v=dyr1vy_L9mo"
+    "url": "https://www.youtube.com/watch?v=dyr1vy_L9mo",
+    "playlistUrl": "https://www.youtube.com/playlist?list=PLGbs3GRg_Czo",
+    "featuredTalks": ["product-velocity", "finops-agents", "ia-pour-industrie", "harness-context-engineering"]
   },
   "en": {
     "tagline": "Generative AI is already in your company. Now comes the hard part.",

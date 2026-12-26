@@ -5,9 +5,11 @@
  * charge en différé (loading="lazy") : sous la ligne de flottaison, elle ne
  * pèse ni sur le LCP ni sur le CLS (ratio réservé par aspect-ratio).
  *
- * Below the player, cards link to talk recordings on YouTube: every listed
- * session with a `recordingUrl` in its frontmatter, in programme order, titled
- * in the page language. A non-YouTube URL fails the build instead of
+ * Below the player, cards link to talk recordings on YouTube: the sessions
+ * named in event.json (aftermovie.featuredTalks, in that order) that have a
+ * `recordingUrl` in their frontmatter, titled in the page language, then a
+ * last card to the full playlist (aftermovie.playlistUrl). An unknown slug,
+ * a missing recording or a non-YouTube URL fails the build instead of
  * rendering a dead card. Covers load lazily from i.ytimg.com.
  */
 import EventName from './EventName.astro';
@@ -34,6 +36,10 @@ const copy = {
     iframeTitle: `Aftermovie GenAI Days ${EVENT.year}`,
     talksLabel: 'Revoir des conférences',
     talkHint: ', vidéo YouTube, ouvre un nouvel onglet',
+    playlistTitle: 'Toutes les conférences',
+    playlistHint: 'Voir la playlist complète sur YouTube',
+    playlistCount: (count: number) => `${count} conférences`,
+    playlistLabel: 'Toutes les conférences, playlist YouTube, ouvre un nouvel onglet',
   },
   en: {
     title: `The ${EVENT.year} aftermovie`,
@@ -41,23 +47,40 @@ const copy = {
     iframeTitle: `GenAI Days ${EVENT.year} aftermovie`,
     talksLabel: 'Watch talks (in French)',
     talkHint: ', YouTube video, opens in a new tab',
+    playlistTitle: 'All the talks',
+    playlistHint: 'See the full playlist on YouTube',
+    playlistCount: (count: number) => `${count} talks`,
+    playlistLabel: 'All the talks, YouTube playlist, opens in a new tab',
   },
 }[locale];
 
 const sessions = await getLocalizedCollection('sessions', locale);
 const speakers = await getCollection('speakers');
-const talks = excludeUnlistedSessions(sessions)
-  .filter((entry) => entry.data.recordingUrl)
-  .sort((a, b) => a.data.startTime.localeCompare(b.data.startTime))
-  .map((entry) => {
-  const url = entry.data.recordingUrl as string;
+const talks = EVENT.aftermovie.featuredTalks.map((slug) => {
+  const entry = excludeUnlistedSessions(sessions).find((candidate) => candidate.id === slug);
+  if (!entry) throw new Error(`event.json aftermovie.featuredTalks: unknown or unlisted session "${slug}"`);
+  const url = entry.data.recordingUrl;
+  if (!url) throw new Error(`event.json aftermovie.featuredTalks: session "${slug}" has no recordingUrl`);
   const cover = getYouTubeThumbnailUrl(url);
-  if (!cover) throw new Error(`session "${entry.id}": recordingUrl "${url}" is not a YouTube video URL`);
+  if (!cover) throw new Error(`session "${slug}": recordingUrl "${url}" is not a YouTube video URL`);
   const speakerNames = entry.data.speakerSlugs
-    .map((slug) => speakers.find((speaker) => speaker.id === slug)?.data.name ?? slug)
+    .map((speakerSlug) => speakers.find((speaker) => speaker.id === speakerSlug)?.data.name ?? speakerSlug)
     .join(', ');
   return { title: entry.data.title, speakerNames, url, cover };
-  });
+});
+const playlistUrl = EVENT.aftermovie.playlistUrl;
+/* Playlist card cover: a mosaic of the first four recorded talks that are not
+ * featured above, so the card previews what is behind the link. */
+const recordedSessions = excludeUnlistedSessions(sessions)
+  .filter((entry) => entry.data.recordingUrl)
+  .sort((a, b) => a.data.startTime.localeCompare(b.data.startTime));
+const PLAYLIST_MOSAIC_SIZE = 4;
+const playlistCovers = recordedSessions
+  .filter((entry) => !EVENT.aftermovie.featuredTalks.includes(entry.id))
+  .slice(0, PLAYLIST_MOSAIC_SIZE)
+  .map((entry) => getYouTubeThumbnailUrl(entry.data.recordingUrl as string))
+  .filter((cover): cover is string => cover !== null);
+const recordedCount = recordedSessions.length;
 ---
 
 {embedUrl && (
@@ -110,6 +133,36 @@ const talks = excludeUnlistedSessions(sessions)
                 </a>
               </li>
             ))}
+            {playlistUrl && (
+              <li>
+                <a href={playlistUrl} target="_blank" rel="noopener" aria-label={copy.playlistLabel}>
+                  <span class="aftermovie-section__talk-cover aftermovie-section__talk-cover--playlist">
+                    <span class="aftermovie-section__playlist-mosaic" aria-hidden="true">
+                      {playlistCovers.map((cover) => (
+                        <img
+                          src={cover}
+                          alt=""
+                          width={YOUTUBE_THUMBNAIL_WIDTH}
+                          height={YOUTUBE_THUMBNAIL_HEIGHT}
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="strict-origin-when-cross-origin"
+                        />
+                      ))}
+                    </span>
+                    <svg class="aftermovie-section__talk-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                      <circle cx="12" cy="12" r="12" />
+                      <path d="M6 7h9v1.8H6zm0 3.5h9v1.8H6zm0 3.5h5v1.8H6zm11-3.5v7l5-3.5z" />
+                    </svg>
+                    <span class="aftermovie-section__playlist-count">{copy.playlistCount(recordedCount)}</span>
+                  </span>
+                  <span class="aftermovie-section__talk-text">
+                    <span class="aftermovie-section__talk-title">{copy.playlistTitle}</span>
+                    <span class="aftermovie-section__talk-speakers">{copy.playlistHint}</span>
+                  </span>
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
       )}
@@ -222,6 +275,40 @@ const talks = excludeUnlistedSessions(sessions)
     transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  /* 2x2 mosaic dimmed under a night veil so the orange icon and the count
+   * stay legible whatever the covers look like. */
+  .aftermovie-section__playlist-mosaic {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .aftermovie-section__playlist-mosaic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(from var(--color-brand-night) r g b / 62%);
+  }
+
+  .aftermovie-section__playlist-mosaic img {
+    min-height: 0;
+  }
+
+  .aftermovie-section__playlist-count {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    background: var(--color-brand-night);
+    color: var(--color-brand-white);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
   .aftermovie-section__talk-icon {
     position: absolute;
     top: 50%;
@@ -235,13 +322,6 @@ const talks = excludeUnlistedSessions(sessions)
 
   .aftermovie-section__talk-icon path {
     fill: var(--color-brand-white);
-  }
-
-  .aftermovie-section__talks a:hover .aftermovie-section__talk-title {
-    text-decoration: underline;
-    text-decoration-color: var(--color-brand-orange);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
   }
 
   .aftermovie-section__talks a:focus-visible {

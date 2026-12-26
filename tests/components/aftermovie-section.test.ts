@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import AftermovieSection from '../../src/components/AftermovieSection.astro';
@@ -40,22 +40,25 @@ describe('AftermovieSection.astro', () => {
     expect(html).toContain(`Rendez-vous les ${formatNextEditionDates('fr')} pour la prochaine édition.`);
   });
 
-  it.runIf(embedUrl)('links every talk video listed in the sessions, labelled by its session title', async () => {
+  it.runIf(embedUrl)('links the featured talks in order, then the full playlist', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(AftermovieSection);
 
-    const dir = 'src/content/sessions';
-    const urls = readdirSync(dir)
-      .filter((name) => name.endsWith('.md'))
-      .map((name) => readFileSync(`${dir}/${name}`, 'utf8'))
-      .filter((source) => !/^unlisted: true$/m.test(source))
-      .map((source) => source.match(/^recordingUrl: "([^"]+)"$/m)?.[1])
-      .filter((url): url is string => Boolean(url));
-    expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) {
-      expect(html).toContain(`href="${url}"`);
-      expect(html).toContain(`src="${getYouTubeThumbnailUrl(url)}"`);
-    }
+    const urls = EVENT.aftermovie.featuredTalks.map((slug) => {
+      const source = readFileSync(`src/content/sessions/${slug}.md`, 'utf8');
+      const url = source.match(/^recordingUrl: "([^"]+)"$/m)?.[1];
+      expect(url, `${slug} has a recordingUrl`).toBeDefined();
+      return url as string;
+    });
+    expect(urls).toHaveLength(4);
+    const positions = urls.map((url) => html.indexOf(`href="${url}"`));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    for (const url of urls) expect(html).toContain(`src="${getYouTubeThumbnailUrl(url)}"`);
+    expect(html.indexOf(`href="${EVENT.aftermovie.playlistUrl}"`)).toBeGreaterThan(positions[3]);
+    expect(html).toContain('Toutes les conférences');
+    expect(html).toContain('aftermovie-section__playlist-mosaic');
+    expect(html).toMatch(/\d+ conférences/);
     expect(html).toMatch(/mqdefault\.jpg"[^>]*loading="lazy"/);
     expect(html).toContain('aria-label="Revoir des conférences"');
     expect(html).toContain('aftermovie-section__talk-speakers');
