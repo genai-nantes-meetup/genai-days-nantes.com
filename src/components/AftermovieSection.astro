@@ -5,11 +5,10 @@
  * charge en différé (loading="lazy") : sous la ligne de flottaison, elle ne
  * pèse ni sur le LCP ni sur le CLS (ratio réservé par aspect-ratio).
  *
- * Below the player, cards link to talk recordings on YouTube, listed in
- * event.json (aftermovie.talks). Each entry names a session slug, so the
- * label comes from the programme in the page language. An unknown slug or a
- * non-YouTube URL fails the build instead of rendering a dead card. Covers
- * load lazily from i.ytimg.com.
+ * Below the player, cards link to talk recordings on YouTube: every listed
+ * session with a `recordingUrl` in its frontmatter, in programme order, titled
+ * in the page language. A non-YouTube URL fails the build instead of
+ * rendering a dead card. Covers load lazily from i.ytimg.com.
  */
 import EventName from './EventName.astro';
 import {
@@ -22,6 +21,7 @@ import {
 import { getLocaleFromPath } from '../lib/i18n';
 import { getCollection } from 'astro:content';
 import { getLocalizedCollection } from '../lib/localized-content';
+import { excludeUnlistedSessions } from '../lib/listing';
 import EVENT from '../content/event.json';
 
 const locale = getLocaleFromPath(Astro.url.pathname);
@@ -46,16 +46,18 @@ const copy = {
 
 const sessions = await getLocalizedCollection('sessions', locale);
 const speakers = await getCollection('speakers');
-const talks = EVENT.aftermovie.talks.map(({ session, url }) => {
-  const entry = sessions.find((candidate) => candidate.id === session);
-  if (!entry) throw new Error(`event.json aftermovie.talks: unknown session "${session}"`);
+const talks = excludeUnlistedSessions(sessions)
+  .filter((entry) => entry.data.recordingUrl)
+  .sort((a, b) => a.data.startTime.localeCompare(b.data.startTime))
+  .map((entry) => {
+  const url = entry.data.recordingUrl as string;
   const cover = getYouTubeThumbnailUrl(url);
-  if (!cover) throw new Error(`event.json aftermovie.talks: "${url}" is not a YouTube video URL`);
+  if (!cover) throw new Error(`session "${entry.id}": recordingUrl "${url}" is not a YouTube video URL`);
   const speakerNames = entry.data.speakerSlugs
     .map((slug) => speakers.find((speaker) => speaker.id === slug)?.data.name ?? slug)
     .join(', ');
   return { title: entry.data.title, speakerNames, url, cover };
-});
+  });
 ---
 
 {embedUrl && (

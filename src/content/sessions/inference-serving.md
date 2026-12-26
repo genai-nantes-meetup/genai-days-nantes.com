@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["gregoire-de-turckheim"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=es4j2OIhC7M"
 themes: ["Inférence", "Datacenter", "Infrastructure IA"]
 illustration:
   alt: "Une file de cadres verse chacun son tour du métal en fusion dans un serveur GPU"

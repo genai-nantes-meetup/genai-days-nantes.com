@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["nicolas-martignole"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=f9EwMg1_Rq0"
 themes: ["FinOps", "Agents IA", "Dev tools"]
 illustration:
   alt: "Pilotage des coûts d'agents IA et d'outils de développement"

@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["regis-dubrulle"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=URNV-ph7j4A"
 themes: ["Cybersécurité", "IA générative", "Exfiltration de données"]
 illustration:
   alt: "Un soldat robotique fait face à une nuée d'agents autonomes fonçant vers lui en formation"

@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["roch-mollero"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=5FZUFr8Tky0"
 themes: ["Physical AI", "Modèles du monde", "Apprentissage par renforcement"]
 illustration:
   alt: "Un modèle et un robot versent chacun un liquide sur un damier, l'un l'échoue sans conséquence, l'autre le renverse"

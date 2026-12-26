@@ -32,13 +32,7 @@
     "endDate": "2027-11-18"
   },
   "aftermovie": {
-    "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E",
-    "talks": [
-      { "session": "agentic-coding", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" },
-      { "session": "souverainete-ia", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" },
-      { "session": "voice-agents", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" },
-      { "session": "rex-chine", "url": "https://www.youtube.com/watch?v=o1ax42Pbd9E" }
-    ]
+    "url": "https://www.youtube.com/watch?v=dyr1vy_L9mo"
   },
   "en": {
     "tagline": "Generative AI is already in your company. Now comes the hard part.",

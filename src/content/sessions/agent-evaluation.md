@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["tristan-fransen"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=F7pK3iOu9Vk"
 themes: ["Évaluation d'agents", "Observabilité", "Benchmarks"]
 illustration:
   alt: "Une silhouette face à un couloir éclairé, entourée de points d'interrogation, avant de rendre son verdict"

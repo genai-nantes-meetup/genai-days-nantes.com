@@ -9,6 +9,7 @@ durationMinutes: 30
 room: ""
 speakerSlugs: ["emmanuel-marboeuf", "pauline-corriou", "aurelie-pecaud", "vincent-redor", "benoit-hediard", "constance-nebbula", "sebastien-le-corfec", "thomas-mathieu", "david-leaurant", "florian-herveou"]
 format: "concours"
+recordingUrl: "https://www.youtube.com/watch?v=pfXak-93RCQ"
 themes: ["Startups IA", "Pitch", "Entrepreneuriat"]
 illustration:
   alt: "Deux voies convergent vers une scène consacrée aux projets d’intelligence artificielle"

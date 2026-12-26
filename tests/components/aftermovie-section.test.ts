@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import AftermovieSection from '../../src/components/AftermovieSection.astro';
@@ -39,12 +40,19 @@ describe('AftermovieSection.astro', () => {
     expect(html).toContain(`Rendez-vous les ${formatNextEditionDates('fr')} pour la prochaine édition.`);
   });
 
-  it.runIf(embedUrl)('links every talk video listed in event.json, labelled by its session title', async () => {
+  it.runIf(embedUrl)('links every talk video listed in the sessions, labelled by its session title', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(AftermovieSection);
 
-    expect(EVENT.aftermovie.talks.length).toBeGreaterThan(0);
-    for (const { url } of EVENT.aftermovie.talks) {
+    const dir = 'src/content/sessions';
+    const urls = readdirSync(dir)
+      .filter((name) => name.endsWith('.md'))
+      .map((name) => readFileSync(`${dir}/${name}`, 'utf8'))
+      .filter((source) => !/^unlisted: true$/m.test(source))
+      .map((source) => source.match(/^recordingUrl: "([^"]+)"$/m)?.[1])
+      .filter((url): url is string => Boolean(url));
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
       expect(html).toContain(`href="${url}"`);
       expect(html).toContain(`src="${getYouTubeThumbnailUrl(url)}"`);
     }

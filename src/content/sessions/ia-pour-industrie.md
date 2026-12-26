@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["laurent-duthoit", "camille-croze"]
 format: "talk"
+recordingUrl: "https://www.youtube.com/watch?v=pTeTnZofT58"
 themes: ["Robots humanoïdes", "Physical AI", "Automatisation industrielle"]
 illustration:
   alt: "Un dirigeant assis seul face à une longue rangée de robots humanoïdes alignés autour d'une table"

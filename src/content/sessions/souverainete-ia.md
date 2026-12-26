@@ -8,6 +8,7 @@ durationMinutes: 40
 room: ""
 speakerSlugs: ["quentin-adam", "constance-nebbula", "jean-baptiste-kempf", "claire-augris"]
 format: "table-ronde"
+recordingUrl: "https://www.youtube.com/watch?v=YKEM6l6R2J4"
 themes: ["Souveraineté", "Cloud", "RGPD", "infrastructure"]
 illustration:
   alt: "Deux mains posent un bâtiment de datacenter entouré de chaînes et de cadenas"
